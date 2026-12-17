@@ -5,4 +5,8 @@
   <button class="btn" bindtap="doLogin">微信登录</button>
   <button class="btn primary" bindtap="doRegister">提交报名</button>
   <view wx:if="{{msg}}" class="msg">{{msg}}</view>
+  <view wx:if="{{qrToken}}" class="qr-wrap">
+    <view class="hint">现场出示此码供主理人扫码验票</view>
+    <canvas type="2d" id="qrCanvas" class="qr-canvas"></canvas>
+  </view>
 </view>

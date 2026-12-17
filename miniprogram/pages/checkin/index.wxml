@@ -15,5 +15,6 @@
   <view wx:for="{{feed}}" wx:key="id" class="card">
     <view class="feed-day">第 {{item.day}} 天</view>
     <view class="feed-content">{{item.content}}</view>
+    <view wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="feed-img"><image src="{{img}}" mode="widthFix" /></view>
   </view>
 </view>

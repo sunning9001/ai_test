@@ -7,7 +7,8 @@
     "start": "node dist/server.js",
     "dev": "ts-node-dev --respawn src/server.ts",
     "test": "jest --runInBand",
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node prisma/seed.ts",
+    "typecheck:mp": "tsc --noEmit -p miniprogram/tsconfig.json"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -15,6 +16,7 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
+    "qrcode-generator": "^2.0.4",
     "zod": "^3.24.1"
   },
   "devDependencies": {

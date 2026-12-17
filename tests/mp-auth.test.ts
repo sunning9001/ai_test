@@ -30,3 +30,13 @@ it('shouldRelogin:401 需要重新登录,其它不需要', () => {
   expect(shouldRelogin(403)).toBe(false);
   expect(shouldRelogin(500)).toBe(false);
 });
+
+import { messageForError } from '../miniprogram/core/auth';
+
+it('messageForError 把 API code 映射为可读文案(C5/I9)', () => {
+  expect(messageForError('ALREADY_REGISTERED')).toMatch(/已报名/);
+  expect(messageForError('NOT_REGISTERED')).toMatch(/未报名/);
+  expect(messageForError('INVALID_SCENE_CODE')).toMatch(/过期|无效/);
+  expect(messageForError('UNAUTHORIZED')).toMatch(/登录/);
+  expect(messageForError('SOMETHING')).toContain('SOMETHING');
+});

@@ -74,3 +74,20 @@ it('上传超过大小上限的文件返回 400', async () => {
     .attach('files', big, 'big.bin');
   expect(res.status).toBe(400);
 });
+
+it('书友可上传到 /api/upload/member 并返回 url(I8)', async () => {
+  const user = await makeUser();
+  const res = await request(app)
+    .post('/api/upload/member')
+    .set('Authorization', `Bearer ${signToken({ sub: user.id, role: 'member' })}`)
+    .attach('files', Buffer.from('img'), 'photo.png');
+  expect(res.status).toBe(200);
+  expect(res.body.urls).toHaveLength(1);
+});
+
+it('未登录不能上传 /api/upload/member', async () => {
+  const res = await request(app)
+    .post('/api/upload/member')
+    .attach('files', Buffer.from('img'), 'photo.png');
+  expect(res.status).toBe(401);
+});

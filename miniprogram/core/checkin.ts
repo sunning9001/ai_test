@@ -1,6 +1,10 @@
 import { ApiClient } from './api';
 import { EventRules } from './events';
 
+export function dayFromPickerIndex(index: number, days: number[]): number {
+  return days[index];
+}
+
 export function createCheckinService(client: ApiClient) {
   return {
     canSubmit(event: EventRules, now: Date): boolean {

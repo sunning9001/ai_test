@@ -1,5 +1,8 @@
-import { apiClient } from '../../core/runtime';
-import { createCheckinService } from '../../core/checkin';
+import { apiClient, tokenStore } from '../../core/runtime';
+import { createCheckinService, dayFromPickerIndex } from '../../core/checkin';
+import { ApiError } from '../../core/api';
+import { messageForError } from '../../core/auth';
+import { uploadImage } from '../../core/runtime';
 import { createEventService, Event } from '../../core/events';
 
 const checkins = createCheckinService(apiClient);
@@ -20,33 +23,50 @@ Page({
         canSubmit: checkins.canSubmit(event, new Date()),
       });
       const feed = await checkins.listEventCheckins(query.id);
-      this.setData({ feed: feed as unknown[] });
+      const parsed = (feed as Array<{ images?: string }>).map((c) => ({
+        ...c,
+        images: c.images ? (() => { try { return JSON.parse(c.images); } catch { return []; } })() : [],
+      }));
+      this.setData({ feed: parsed as unknown[] });
     } catch {
       wx.showToast({ title: '加载失败', icon: 'none' });
     }
   },
-  onDay(e: { detail: { value: number } }) { this.setData({ day: Number(e.detail.value) }); },
+  onDay(e: { detail: { value: number } }) {
+    this.setData({ day: dayFromPickerIndex(Number(e.detail.value), this.data.days) });
+  },
   onContent(e: { detail: { value: string } }) { this.setData({ content: e.detail.value }); },
   chooseImages() {
-    wx.chooseMedia({ count: 9, mediaType: ['image'], success: (res: { tempFiles: Array<{ tempFilePath: string }> }) => {
+    wx.chooseMedia({ count: Math.min(9, this.data.event?.maxImages ?? 9), mediaType: ['image'], success: (res: { tempFiles: Array<{ tempFilePath: string }> }) => {
       this.setData({ images: res.tempFiles.map((f) => f.tempFilePath) });
     }});
   },
   async submit() {
+    if (!tokenStore.isLoggedIn()) {
+      this.setData({ err: '请先登录' });
+      return;
+    }
     const { event, day, content, images } = this.data;
     if (!event) return;
     const err = checkins.validateCheckin(event, day, content, images);
     if (err) { this.setData({ err }); return; }
-    const registrations = await apiClient.get('/api/me/registrations') as Array<{ id: string; eventId: string }>;
-    const reg = registrations.find((r) => r.eventId === event.id);
-    if (!reg) { this.setData({ err: '请先报名' }); return; }
     try {
-      await checkins.submitCheckin(reg.id, day, content, images);
+      const urls: string[] = [];
+      for (const path of images) urls.push(await uploadImage(path));
+      const registrations = await apiClient.get('/api/me/registrations') as Array<{ id: string; eventId: string }>;
+      const reg = registrations.find((r) => r.eventId === event.id);
+      if (!reg) { this.setData({ err: '请先报名本期活动' }); return; }
+      await checkins.submitCheckin(reg.id, day, content, urls);
       wx.showToast({ title: '打卡成功' });
       const feed = await checkins.listEventCheckins(event.id);
-      this.setData({ feed: feed as unknown[], err: '' });
-    } catch {
-      this.setData({ err: '提交失败或已打过卡' });
+      const parsed = (feed as Array<{ images?: string }>).map((c) => ({
+        ...c,
+        images: c.images ? (() => { try { return JSON.parse(c.images); } catch { return []; } })() : [],
+      }));
+      this.setData({ feed: parsed as unknown[], err: '', images: [] });
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : 'SUBMIT_FAILED';
+      this.setData({ err: messageForError(code) });
     }
   },
 });

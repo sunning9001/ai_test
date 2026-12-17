@@ -25,3 +25,18 @@ export function createTokenStore(storage: StorageLike): TokenStore {
 export function shouldRelogin(status: number): boolean {
   return status === 401;
 }
+
+const ERROR_MESSAGES: Record<string, string> = {
+  ALREADY_REGISTERED: '您已报名本期活动',
+  NOT_REGISTERED: '您尚未报名本期活动',
+  NOT_THIS_EVENT: '您不是本期书友',
+  INVALID_SCENE_CODE: '签到码无效或已过期',
+  WRONG_EVENT: '签到码不属于本期活动',
+  CHECKIN_CLOSED: '打卡已结束',
+  CHECKIN_NOT_OPEN: '打卡尚未开始',
+  UNAUTHORIZED: '登录已过期,请重新登录',
+};
+
+export function messageForError(code: string): string {
+  return ERROR_MESSAGES[code] ?? `操作失败(${code})`;
+}

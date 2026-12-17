@@ -1,13 +1,7 @@
 import { createApiClient, Requester } from './api';
 import { createTokenStore, TokenStore } from './auth';
 import { config } from './config';
-
-declare const wx: {
-  request(opts: Record<string, unknown>): void;
-  getStorageSync(key: string): string;
-  setStorageSync(key: string, value: string): void;
-  removeStorageSync(key: string): void;
-};
+import { createUploadService } from './upload';
 
 const storage = {
   getItem: (k: string) => wx.getStorageSync(k) || null,
@@ -34,5 +28,30 @@ export const apiClient = createApiClient({
   baseUrl: config.baseUrl,
   getToken: () => tokenStore.get(),
   request: wxRequester,
-  onUnauthorized: () => tokenStore.clear(),
+  onUnauthorized: () => {
+    tokenStore.clear();
+    wx.showToast({ title: '登录已过期,请重新登录', icon: 'none' });
+    wx.reLaunch({ url: '/pages/register/index' });
+  },
 });
+
+const uploadService = createUploadService((url, filePath) =>
+  new Promise((resolve, reject) => {
+    wx.uploadFile({
+      url: `${config.baseUrl}${url}`,
+      filePath,
+      name: 'files',
+      header: { Authorization: `Bearer ${tokenStore.get() ?? ''}` },
+      success: (res: { statusCode: number; data: string }) => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          resolve(JSON.parse(res.data) as { urls: string[] });
+        } else {
+          reject(new Error(`upload failed ${res.statusCode}`));
+        }
+      },
+      fail: reject,
+    });
+  }),
+);
+
+export const uploadImage = uploadService.uploadImage;

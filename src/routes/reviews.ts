@@ -1,7 +1,7 @@
 import { Router, NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { requireAdmin } from '../auth';
+import { requireAdmin, requireAuth } from '../auth';
 import { AppError, asyncHandler } from '../errors';
 import { prisma } from '../prisma';
 import { upload } from '../services/file';
@@ -77,13 +77,11 @@ const uploadMiddleware = (req: Request, res: Response, next: NextFunction) => {
   });
 };
 
-uploadRouter.post(
-  '/',
-  requireAdmin,
-  uploadMiddleware,
-  asyncHandler(async (req, res) => {
-    const files = (req.files as Express.Multer.File[]) || [];
-    const urls = files.map((f) => `/uploads/${f.filename}`);
-    res.json({ urls });
-  }),
-);
+const respondWithUrls = asyncHandler(async (req, res) => {
+  const files = (req.files as Express.Multer.File[]) || [];
+  const urls = files.map((f) => `/uploads/${f.filename}`);
+  res.json({ urls });
+});
+
+uploadRouter.post('/', requireAdmin, uploadMiddleware, respondWithUrls);
+uploadRouter.post('/member', requireAuth, uploadMiddleware, respondWithUrls);

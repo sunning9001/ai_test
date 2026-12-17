@@ -5,6 +5,7 @@ import { prisma } from './prisma';
 import { authRouter } from './routes/auth';
 import { eventsRouter } from './routes/events';
 import { registrationsRouter } from './routes/registrations';
+import { ticketsRouter } from './routes/tickets';
 
 export const app = express();
 
@@ -17,6 +18,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/events', eventsRouter);
 app.use('/api/registrations', registrationsRouter);
+app.use('/api/tickets', ticketsRouter);
 
 app.get('/api/me/registrations', requireAuth, asyncHandler(async (req, res) => {
   const list = await prisma.registration.findMany({

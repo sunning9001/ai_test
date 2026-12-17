@@ -4,6 +4,7 @@ import { requireAdmin, requireAuth, signRegistrationToken } from '../auth';
 import { AppError, asyncHandler } from '../errors';
 import { prisma } from '../prisma';
 import { validateBody } from '../validate';
+import { signSceneToken, verifySceneToken } from '../services/ticket';
 
 export const eventsRouter = Router();
 
@@ -106,6 +107,52 @@ eventsRouter.get(
       orderBy: { createdAt: 'asc' },
     });
     res.json(list);
+  }),
+);
+
+const sceneCodeSchema = z.object({ minutes: z.number().int().positive().default(15) });
+
+eventsRouter.post(
+  '/:id/scene-code',
+  requireAdmin,
+  validateBody(sceneCodeSchema),
+  asyncHandler(async (req, res) => {
+    const event = await prisma.event.findUnique({ where: { id: req.params.id } });
+    if (!event) {
+      throw new AppError(404, 'NOT_FOUND', 'Event not found');
+    }
+    const { minutes } = req.body as z.infer<typeof sceneCodeSchema>;
+    const expiresAt = new Date(Date.now() + minutes * 60 * 1000);
+    res.json({ sceneToken: signSceneToken(event.id, expiresAt), expiresAt });
+  }),
+);
+
+const scanInSchema = z.object({ sceneToken: z.string().min(1) });
+
+eventsRouter.post(
+  '/:id/scan-in',
+  requireAuth,
+  validateBody(scanInSchema),
+  asyncHandler(async (req, res) => {
+    const eventId = req.params.id;
+    const { sceneToken } = req.body as z.infer<typeof scanInSchema>;
+    const payload = verifySceneToken(sceneToken);
+    if (payload.eventId !== eventId) {
+      throw new AppError(403, 'WRONG_EVENT', 'Scene code is for another event');
+    }
+    const registration = await prisma.registration.findFirst({
+      where: { eventId, userId: req.user!.sub },
+    });
+    if (!registration) {
+      throw new AppError(403, 'NOT_REGISTERED', 'Not registered for this event');
+    }
+    if (!registration.checkedIn) {
+      await prisma.registration.update({
+        where: { id: registration.id },
+        data: { checkedIn: true, checkedInAt: new Date() },
+      });
+    }
+    res.json({ status: 'ok' });
   }),
 );
 

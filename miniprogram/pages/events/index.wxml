@@ -1,1 +1,9 @@
-<view>读书会活动</view>
+<view class="page">
+  <view class="title">读书会活动</view>
+  <view wx:if="{{loading}}" class="hint">加载中…</view>
+  <view wx:for="{{events}}" wx:key="id" class="card" bindtap="openDetail" data-id="{{item.id}}">
+    <view class="card-title">{{item.title}}</view>
+    <view class="card-meta">{{item.location}}</view>
+  </view>
+  <view wx:if="{{!loading && events.length === 0}}" class="hint">暂无活动</view>
+</view>

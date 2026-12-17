@@ -1,0 +1,11 @@
+<view class="page">
+  <view class="title">活动回顾</view>
+  <view wx:if="{{review}}">
+    <view class="section">活动照片</view>
+    <image wx:for="{{review.photos}}" wx:key="*this" src="{{item}}" class="photo" bindtap="previewImage" data-url="{{item}}" mode="widthFix" />
+    <view class="section">流程回顾</view>
+    <view class="text">{{review.processText}}</view>
+    <view class="section">PPT 资料</view>
+    <view wx:for="{{review.pptFiles}}" wx:key="*this" class="link">{{item}}</view>
+  </view>
+</view>

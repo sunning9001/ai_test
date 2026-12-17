@@ -1,0 +1,10 @@
+<view class="page" wx:if="{{event}}">
+  <view class="title">{{event.title}}</view>
+  <view class="meta">地点：{{event.location}}</view>
+  <view class="meta">共读：{{event.checkinDays}} 天</view>
+  <view class="desc">{{event.description}}</view>
+  <button class="btn" bindtap="goRegister">报名参加</button>
+  <button class="btn" bindtap="goCheckin">每日打卡</button>
+  <button class="btn" bindtap="goScan">扫码签到</button>
+  <button class="btn" bindtap="goReviews">活动回顾</button>
+</view>

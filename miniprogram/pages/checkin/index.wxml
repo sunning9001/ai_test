@@ -1,0 +1,19 @@
+<view class="page">
+  <view class="title">14 天打卡</view>
+  <view wx:if="{{canSubmit}}" class="form">
+    <picker bindchange="onDay" value="{{day - 1}}" range="{{days}}">
+      <view class="picker">第 {{day}} 天 ▼</view>
+    </picker>
+    <textarea bindinput="onContent" placeholder="写下今天的读后感" class="ta" />
+    <button bindtap="chooseImages" class="btn">选择图片</button>
+    <view class="hint">已选 {{images.length}} 张</view>
+    <button bindtap="submit" class="btn primary">提交打卡</button>
+    <view wx:if="{{err}}" class="err">{{err}}</view>
+  </view>
+  <view wx:else class="hint">打卡窗口未开放或已结束,仅可查看</view>
+  <view class="feed-title">本期打卡动态</view>
+  <view wx:for="{{feed}}" wx:key="id" class="card">
+    <view class="feed-day">第 {{item.day}} 天</view>
+    <view class="feed-content">{{item.content}}</view>
+  </view>
+</view>

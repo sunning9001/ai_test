@@ -1,0 +1,6 @@
+.page { padding: 24rpx; }
+.title { font-size: 36rpx; font-weight: bold; }
+.section { font-size: 30rpx; font-weight: bold; margin: 28rpx 0 12rpx; }
+.photo { width: 100%; border-radius: 8rpx; margin-bottom: 12rpx; }
+.text { line-height: 1.6; }
+.link { color: #576b95; margin: 8rpx 0; word-break: break-all; }

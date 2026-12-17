@@ -1,6 +1,11 @@
 {
   "pages": [
-    "pages/events/index"
+    "pages/events/index",
+    "pages/event-detail/index",
+    "pages/register/index",
+    "pages/checkin/index",
+    "pages/scan-in/index",
+    "pages/reviews/index"
   ],
   "window": {
     "navigationBarTitleText": "多巴胺读书会",

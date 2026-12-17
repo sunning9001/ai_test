@@ -1,0 +1,6 @@
+<view class="page">
+  <view class="title">现场签到</view>
+  <view class="hint">扫描现场展示的二维码完成签到</view>
+  <button class="btn primary" bindtap="scan">扫码签到</button>
+  <view wx:if="{{msg}}" class="msg">{{msg}}</view>
+</view>

@@ -1,0 +1,18 @@
+
+> reading-club-backend@0.1.0 test
+> jest --runInBand checkins
+
+PASS tests/checkins.test.ts (5.742 s)
+  √ 书友报名成功并返回可解析的 qrToken;重复报名 409 (281 ms)
+  √ 打卡:第1天 201、同天重复 409、补卡第5天 201、图片超限 400 (228 ms)
+  √ 书友 A 向书友 B 的报名提交打卡返回 403 (158 ms)
+  √ 非本期书友读动态流 403;本期书友读 200 且只含本期 (201 ms)
+  √ GET /api/me/registrations 返回我的报名 (185 ms)
+  √ 打卡窗口未开始(未开窗)提交返回 403 (81 ms)
+  √ 打卡窗口结束后提交打卡返回 403 (148 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        6.134 s
+Ran all test suites matching /checkins/i.

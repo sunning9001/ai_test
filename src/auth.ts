@@ -17,8 +17,10 @@ declare global {
   }
 }
 
+type AuthTokenPayload = AuthPayload & { typ: 'auth' };
+
 export function signToken(payload: AuthPayload): string {
-  return jwt.sign(payload, env.JWT_SECRET);
+  return jwt.sign({ ...payload, typ: 'auth' }, env.JWT_SECRET, { expiresIn: '7d' });
 }
 
 export interface RegistrationTokenPayload {
@@ -26,12 +28,16 @@ export interface RegistrationTokenPayload {
 }
 
 export function signRegistrationToken(registrationId: string): string {
-  return jwt.sign({ registrationId }, env.JWT_SECRET);
+  return jwt.sign({ registrationId, typ: 'registration' }, env.JWT_SECRET);
 }
 
 export function verifyRegistrationToken(token: string): RegistrationTokenPayload {
   try {
-    return jwt.verify(token, env.JWT_SECRET) as RegistrationTokenPayload;
+    const payload = jwt.verify(token, env.JWT_SECRET) as RegistrationTokenPayload & { typ?: string };
+    if (payload.typ !== 'registration' || typeof payload.registrationId !== 'string') {
+      throw new Error('wrong token type');
+    }
+    return { registrationId: payload.registrationId };
   } catch {
     throw new AppError(400, 'INVALID_TOKEN', 'Invalid registration code');
   }
@@ -39,7 +45,16 @@ export function verifyRegistrationToken(token: string): RegistrationTokenPayload
 
 export function verifyToken(token: string): AuthPayload {
   try {
-    return jwt.verify(token, env.JWT_SECRET) as AuthPayload;
+    const payload = jwt.verify(token, env.JWT_SECRET) as AuthTokenPayload;
+    if (
+      payload.typ !== 'auth' ||
+      typeof payload.sub !== 'string' ||
+      payload.sub.length === 0 ||
+      (payload.role !== 'admin' && payload.role !== 'member')
+    ) {
+      throw new Error('wrong token shape');
+    }
+    return { sub: payload.sub, role: payload.role };
   } catch {
     throw new AppError(401, 'UNAUTHORIZED', 'Invalid or expired token');
   }

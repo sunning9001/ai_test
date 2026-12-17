@@ -1,0 +1,137 @@
+
+> reading-club-backend@0.1.0 test
+> jest --runInBand security
+
+  console.error
+    PrismaClientValidationError: 
+    Invalid `prisma.registration.findUnique()` invocation in
+    E:\ai_test\ai_test\src\routes\tickets.ts:19:52
+    
+      16 asyncHandler(async (req, res) => {
+      17   const { token } = req.body as z.infer<typeof verifySchema>;
+      18   const { registrationId } = verifyRegistrationToken(token);
+    → 19   const registration = await prisma.registration.findUnique({
+             where: {
+               id: undefined,
+           ?   eventId_userId?: RegistrationEventIdUserIdCompoundUniqueInput,
+           ?   AND?: RegistrationWhereInput | RegistrationWhereInput[],
+           ?   OR?: RegistrationWhereInput[],
+           ?   NOT?: RegistrationWhereInput | RegistrationWhereInput[],
+           ?   eventId?: StringFilter | String,
+           ?   userId?: StringFilter | String,
+           ?   name?: StringFilter | String,
+           ?   phone?: StringFilter | String,
+           ?   checkedIn?: BoolFilter | Boolean,
+           ?   checkedInAt?: DateTimeNullableFilter | DateTime | Null,
+           ?   createdAt?: DateTimeFilter | DateTime,
+           ?   event?: EventRelationFilter | EventWhereInput,
+           ?   user?: UserRelationFilter | UserWhereInput,
+           ?   checkins?: CheckinListRelationFilter,
+           ?   redemptions?: TicketRedemptionListRelationFilter
+             }
+           })
+    
+    Argument `where` of type RegistrationWhereUniqueInput needs at least one of `id` or `eventId_userId` arguments. Available options are marked with ?.
+        at wn (E:\ai_test\ai_test\node_modules\@prisma\client\runtime\library.js:29:1363)
+        at $n.handleRequestError (E:\ai_test\ai_test\node_modules\@prisma\client\runtime\library.js:121:6958)
+        at $n.handleAndLogRequestError (E:\ai_test\ai_test\node_modules\@prisma\client\runtime\library.js:121:6623)
+        at $n.request (E:\ai_test\ai_test\node_modules\@prisma\client\runtime\library.js:121:6307)
+        at l (E:\ai_test\ai_test\node_modules\@prisma\client\runtime\library.js:130:9633)
+        at E:\ai_test\ai_test\src\routes\tickets.ts:19:26 {
+      clientVersion: '5.22.0'
+    }
+
+    [0m [90m 23 |[39m   }
+     [90m 24 |[39m   [90m// eslint-disable-next-line no-console[39m
+    [31m[1m>[22m[39m[90m 25 |[39m   console[33m.[39merror(err)[33m;[39m
+     [90m    |[39m           [31m[1m^[22m[39m
+     [90m 26 |[39m   res[33m.[39mstatus([35m500[39m)[33m.[39mjson({ error[33m:[39m { code[33m:[39m [32m'INTERNAL'[39m[33m,[39m message[33m:[39m [32m'Internal server error'[39m } })[33m;[39m
+     [90m 27 |[39m }
+     [90m 28 |[39m[0m
+
+      at errorHandler (src/errors.ts:25:11)
+      at Layer.handle_error (node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:326:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at router.process_params (node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (node_modules/express/lib/router/index.js:646:15)
+
+FAIL tests/security.test.ts (6.614 s)
+  × 报名码 token 不能当身份 token 访问 /api/me/registrations(必须 401) (356 ms)
+  × 现场码 token 不能当身份 token 访问 /api/me/registrations(必须 401) (146 ms)
+  × 身份 token 不能被当作报名码验票(必须 400) (264 ms)
+  × 报名码 token 不能当现场码用于自助签到(必须 400) (170 ms)
+
+  ● 报名码 token 不能当身份 token 访问 /api/me/registrations(必须 401)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+    [0m [90m 23 |[39m     [33m.[39m[36mget[39m([32m'/api/me/registrations'[39m)
+     [90m 24 |[39m     [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer ${regToken}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 25 |[39m   expect(res[33m.[39mstatus)[33m.[39mtoBe([35m401[39m)[33m;[39m
+     [90m    |[39m                      [31m[1m^[22m[39m
+     [90m 26 |[39m })[33m;[39m
+     [90m 27 |[39m
+     [90m 28 |[39m it([32m'现场码 token 不能当身份 token 访问 /api/me/registrations(必须 401)'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/security.test.ts:25:22)
+
+  ● 现场码 token 不能当身份 token 访问 /api/me/registrations(必须 401)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+    [0m [90m 34 |[39m     [33m.[39m[36mget[39m([32m'/api/me/registrations'[39m)
+     [90m 35 |[39m     [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer ${sceneToken}`[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 36 |[39m   expect(res[33m.[39mstatus)[33m.[39mtoBe([35m401[39m)[33m;[39m
+     [90m    |[39m                      [31m[1m^[22m[39m
+     [90m 37 |[39m })[33m;[39m
+     [90m 38 |[39m
+     [90m 39 |[39m it([32m'身份 token 不能被当作报名码验票(必须 400)'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/security.test.ts:36:22)
+
+  ● 身份 token 不能被当作报名码验票(必须 400)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 500
+
+    [0m [90m 46 |[39m     [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer ${signToken({ sub: admin.id, role: 'admin' })}`[39m)
+     [90m 47 |[39m     [33m.[39msend({ token[33m:[39m authToken })[33m;[39m
+    [31m[1m>[22m[39m[90m 48 |[39m   expect(res[33m.[39mstatus)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m    |[39m                      [31m[1m^[22m[39m
+     [90m 49 |[39m })[33m;[39m
+     [90m 50 |[39m
+     [90m 51 |[39m it([32m'报名码 token 不能当现场码用于自助签到(必须 400)'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/security.test.ts:48:22)
+
+  ● 报名码 token 不能当现场码用于自助签到(必须 400)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 403
+
+    [0m [90m 60 |[39m     [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer ${signToken({ sub: user.id, role: 'member' })}`[39m)
+     [90m 61 |[39m     [33m.[39msend({ sceneToken[33m:[39m regToken })[33m;[39m
+    [31m[1m>[22m[39m[90m 62 |[39m   expect(res[33m.[39mstatus)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m    |[39m                      [31m[1m^[22m[39m
+     [90m 63 |[39m })[33m;[39m
+     [90m 64 |[39m[0m
+
+      at Object.<anonymous> (tests/security.test.ts:62:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        7.15 s
+Ran all test suites matching /security/i.

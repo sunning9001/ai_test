@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
+import { signToken } from '../src/auth';
 import { app } from '../src/app';
 import { prisma, resetDb } from './helpers';
 
@@ -35,10 +36,7 @@ it('不带 token 访问受保护路由返回 401', async () => {
 });
 
 it('书友 token 访问 admin 路由返回 403', async () => {
-  const memberToken = require('jsonwebtoken').sign(
-    { sub: 'u1', role: 'member' },
-    process.env.JWT_SECRET || 'dev-secret-change-me',
-  );
+  const memberToken = signToken({ sub: 'u1', role: 'member' });
   const res = await request(app)
     .get('/api/admin/ping')
     .set('Authorization', `Bearer ${memberToken}`);

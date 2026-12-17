@@ -31,7 +31,11 @@ registrationsRouter.post(
 
     const { day, content, images } = req.body as z.infer<typeof checkinSchema>;
     const event = registration.event;
-    if (new Date() > event.checkinEnd) {
+    const now = new Date();
+    if (now < event.checkinStart) {
+      throw new AppError(403, 'CHECKIN_NOT_OPEN', 'Checkin window not open yet');
+    }
+    if (now > event.checkinEnd) {
       throw new AppError(403, 'CHECKIN_CLOSED', 'Checkin window closed');
     }
     if (day < 1 || day > event.checkinDays) {

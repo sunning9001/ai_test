@@ -129,6 +129,24 @@ it('GET /api/me/registrations 返回我的报名', async () => {
   expect(res.body[0].eventId).toBe(event.id);
 });
 
+it('打卡窗口未开始(未开窗)提交返回 403', async () => {
+  const admin = await makeAdmin();
+  const future = new Date(Date.now() + 5 * 86400000);
+  const event = await makeEvent(admin.id, {
+    checkinStart: future,
+    checkinEnd: daysLater(future, 14),
+    checkinDays: 14,
+  });
+  const user = await makeUser();
+  const reg = await makeRegistration(event.id, user.id);
+
+  const res = await request(app)
+    .post(`/api/registrations/${reg.id}/checkins`)
+    .set('Authorization', `Bearer ${memberToken(user.id)}`)
+    .send({ day: 1, content: '太早', images: [] });
+  expect(res.status).toBe(403);
+});
+
 it('打卡窗口结束后提交打卡返回 403', async () => {
   const admin = await makeAdmin();
   const past = new Date(Date.now() - 20 * 86400000);

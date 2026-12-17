@@ -15,9 +15,12 @@
 ```bash
 npm install
 npx prisma migrate deploy      # 应用数据库迁移(首次/部署时)
+npm run seed                   # 创建首个管理员(账号密码见 .env 的 SEED_* )
 npm run build                  # 编译 TypeScript 到 dist/
 npm start                      # 启动服务,默认 3000 端口
 ```
+
+`npm run seed` 用 `.env` 里的 `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD` 创建管理员,密码经 bcrypt 加密;可重复运行(已存在则更新密码)。生产环境务必先把 `JWT_SECRET` 改成强随机值。
 
 开发热重载:`npm run dev`。
 
@@ -50,6 +53,7 @@ npm test
 | 方法 | 路径 | 权限 | 说明 |
 |------|------|------|------|
 | POST | `/api/events` | admin | 新建活动(含打卡规则字段) |
+| PUT | `/api/events/:id` | admin | 编辑活动(标题/地点/日期/打卡规则) |
 | GET | `/api/events` | 公开 | 活动列表 |
 | GET | `/api/events/:id` | 公开 | 活动详情 |
 | POST | `/api/events/:id/register` | member | 报名 → `{registration, qrToken}` |

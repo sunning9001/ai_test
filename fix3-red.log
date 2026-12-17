@@ -1,0 +1,33 @@
+
+> reading-club-backend@0.1.0 test
+> jest --runInBand events
+
+FAIL tests/events.test.ts
+  √ admin 建活动带全部字段返回 201 且落库 (178 ms)
+  √ 非 admin 建活动返回 403 (61 ms)
+  √ checkinEnd 与 checkinDays 跨度不符返回 400 (39 ms)
+  × admin 编辑活动返回 200 且字段更新;非 admin 403 (116 ms)
+  √ 列表与详情返回 200 且含打卡规则字段 (127 ms)
+
+  ● admin 编辑活动返回 200 且字段更新;非 admin 403
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 81 |[39m     [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer ${adminToken(admin.id)}`[39m)
+     [90m 82 |[39m     [33m.[39msend({ [33m...[39mvalidEventPayload(start[33m,[39m daysLater(start[33m,[39m [35m14[39m))[33m,[39m title[33m:[39m [32m'新标题'[39m[33m,[39m maxImages[33m:[39m [35m5[39m })[33m;[39m
+    [31m[1m>[22m[39m[90m 83 |[39m   expect(updated[33m.[39mstatus)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m    |[39m                          [31m[1m^[22m[39m
+     [90m 84 |[39m   expect(updated[33m.[39mbody[33m.[39mtitle)[33m.[39mtoBe([32m'新标题'[39m)[33m;[39m
+     [90m 85 |[39m
+     [90m 86 |[39m   [36mconst[39m forbidden [33m=[39m [36mawait[39m request(app)[0m
+
+      at Object.<anonymous> (tests/events.test.ts:83:26)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        4.96 s
+Ran all test suites matching /events/i.

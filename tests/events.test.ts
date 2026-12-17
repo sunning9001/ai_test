@@ -68,6 +68,28 @@ it('checkinEnd 与 checkinDays 跨度不符返回 400', async () => {
   expect(res.status).toBe(400);
 });
 
+it('admin 编辑活动返回 200 且字段更新;非 admin 403', async () => {
+  const admin = await makeAdmin();
+  const start = new Date('2026-12-20T00:00:00Z');
+  const created = await request(app)
+    .post('/api/events')
+    .set('Authorization', `Bearer ${adminToken(admin.id)}`)
+    .send(validEventPayload(start, daysLater(start, 14)));
+
+  const updated = await request(app)
+    .put(`/api/events/${created.body.id}`)
+    .set('Authorization', `Bearer ${adminToken(admin.id)}`)
+    .send({ ...validEventPayload(start, daysLater(start, 14)), title: '新标题', maxImages: 5 });
+  expect(updated.status).toBe(200);
+  expect(updated.body.title).toBe('新标题');
+
+  const forbidden = await request(app)
+    .put(`/api/events/${created.body.id}`)
+    .set('Authorization', `Bearer ${memberToken}`)
+    .send(validEventPayload(start, daysLater(start, 14)));
+  expect(forbidden.status).toBe(403);
+});
+
 it('列表与详情返回 200 且含打卡规则字段', async () => {
   const admin = await makeAdmin();
   const start = new Date('2026-12-20T00:00:00Z');

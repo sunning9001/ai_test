@@ -1,0 +1,35 @@
+
+> reading-club-backend@0.1.0 test
+> jest --runInBand checkins
+
+FAIL tests/checkins.test.ts (5.067 s)
+  √ 书友报名成功并返回可解析的 qrToken;重复报名 409 (264 ms)
+  √ 打卡:第1天 201、同天重复 409、补卡第5天 201、图片超限 400 (177 ms)
+  √ 书友 A 向书友 B 的报名提交打卡返回 403 (128 ms)
+  √ 非本期书友读动态流 403;本期书友读 200 且只含本期 (141 ms)
+  √ GET /api/me/registrations 返回我的报名 (152 ms)
+  × 打卡窗口未开始(未开窗)提交返回 403 (136 ms)
+  √ 打卡窗口结束后提交打卡返回 403 (210 ms)
+
+  ● 打卡窗口未开始(未开窗)提交返回 403
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 201
+
+    [0m [90m 145 |[39m     [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer ${memberToken(user.id)}`[39m)
+     [90m 146 |[39m     [33m.[39msend({ day[33m:[39m [35m1[39m[33m,[39m content[33m:[39m [32m'太早'[39m[33m,[39m images[33m:[39m [] })[33m;[39m
+    [31m[1m>[22m[39m[90m 147 |[39m   expect(res[33m.[39mstatus)[33m.[39mtoBe([35m403[39m)[33m;[39m
+     [90m     |[39m                      [31m[1m^[22m[39m
+     [90m 148 |[39m })[33m;[39m
+     [90m 149 |[39m
+     [90m 150 |[39m it([32m'打卡窗口结束后提交打卡返回 403'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/checkins.test.ts:147:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        5.533 s
+Ran all test suites matching /checkins/i.

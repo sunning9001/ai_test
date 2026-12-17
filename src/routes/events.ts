@@ -22,22 +22,42 @@ const createSchema = z.object({
   eventDate: z.coerce.date(),
 });
 
+function assertValidWindow(data: z.infer<typeof createSchema>): void {
+  const spanDays = Math.round(
+    (data.checkinEnd.getTime() - data.checkinStart.getTime()) / (24 * 3600 * 1000),
+  );
+  if (data.checkinEnd <= data.checkinStart || spanDays !== data.checkinDays) {
+    throw new AppError(400, 'INVALID_CHECKIN_WINDOW', 'checkin window must match checkinDays');
+  }
+}
+
 eventsRouter.post(
   '/',
   requireAdmin,
   validateBody(createSchema),
   asyncHandler(async (req, res) => {
     const data = req.body as z.infer<typeof createSchema>;
-    const spanDays = Math.round(
-      (data.checkinEnd.getTime() - data.checkinStart.getTime()) / (24 * 3600 * 1000),
-    );
-    if (data.checkinEnd <= data.checkinStart || spanDays !== data.checkinDays) {
-      throw new AppError(400, 'INVALID_CHECKIN_WINDOW', 'checkin window must match checkinDays');
-    }
+    assertValidWindow(data);
     const event = await prisma.event.create({
       data: { ...data, createdById: req.user!.sub },
     });
     res.status(201).json(event);
+  }),
+);
+
+eventsRouter.put(
+  '/:id',
+  requireAdmin,
+  validateBody(createSchema),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.event.findUnique({ where: { id: req.params.id } });
+    if (!existing) {
+      throw new AppError(404, 'NOT_FOUND', 'Event not found');
+    }
+    const data = req.body as z.infer<typeof createSchema>;
+    assertValidWindow(data);
+    const event = await prisma.event.update({ where: { id: req.params.id }, data });
+    res.json(event);
   }),
 );
 

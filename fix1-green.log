@@ -1,0 +1,15 @@
+
+> reading-club-backend@0.1.0 test
+> jest --runInBand security
+
+PASS tests/security.test.ts (5.579 s)
+  √ 报名码 token 不能当身份 token 访问 /api/me/registrations(必须 401) (438 ms)
+  √ 现场码 token 不能当身份 token 访问 /api/me/registrations(必须 401) (178 ms)
+  √ 身份 token 不能被当作报名码验票(必须 400) (133 ms)
+  √ 报名码 token 不能当现场码用于自助签到(必须 400) (103 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        6.007 s, estimated 7 s
+Ran all test suites matching /security/i.

@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
+const isTest = process.env.NODE_ENV === 'test';
+
 const schema = z.object({
-  JWT_SECRET: z.string().min(1).default('dev-secret-change-me'),
+  JWT_SECRET: isTest
+    ? z.string().min(1).default('test-secret-not-for-production')
+    : z.string().min(16, 'JWT_SECRET must be at least 16 chars in production'),
   DATABASE_URL: z.string().min(1).default('file:./dev.db'),
   PORT: z.coerce.number().int().positive().default(3000),
   UPLOAD_DIR: z.string().min(1).default('uploads/'),

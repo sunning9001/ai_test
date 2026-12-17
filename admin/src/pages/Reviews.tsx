@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { reviewService } from '../services';
 import { AdminApiError } from '../../core/api';
 import { adminMessageForError } from '../../core/auth';
@@ -10,13 +10,30 @@ export default function Reviews({ id }: { id?: string }) {
   const [pptFiles, setPptFiles] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
 
+  const load = useCallback(async (targetId: string) => {
+    if (!targetId) return;
+    try {
+      const existing = await reviewService.getReview(targetId);
+      setProcessText(existing.processText || '');
+      setPhotos(existing.photos || []);
+      setPptFiles(existing.pptFiles || []);
+      setMsg('');
+    } catch (e) {
+      setMsg(adminMessageForError(e instanceof AdminApiError ? e.code : 'LOAD_FAILED'));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (id) void load(id);
+  }, [id, load]);
+
   const onFiles = async (files: FileList | null, kind: 'photo' | 'ppt') => {
     if (!files) return;
     try {
       const urls: string[] = [];
       for (const file of Array.from(files)) urls.push(await reviewService.uploadFile(file));
-      if (kind === 'photo') setPhotos([...photos, ...urls]);
-      else setPptFiles([...pptFiles, ...urls]);
+      if (kind === 'photo') setPhotos((prev) => [...prev, ...urls]);
+      else setPptFiles((prev) => [...prev, ...urls]);
     } catch (e) {
       setMsg(adminMessageForError(e instanceof AdminApiError ? e.code : 'UPLOAD_ERROR'));
     }
@@ -36,6 +53,7 @@ export default function Reviews({ id }: { id?: string }) {
     <div className="card">
       <h2>活动回顾</h2>
       <label>活动 ID<input value={eventId} onChange={(e) => setEventId(e.target.value)} /></label>
+      <button type="button" onClick={() => void load(eventId)}>加载已有回顾</button>
       <label>流程文字<textarea value={processText} onChange={(e) => setProcessText(e.target.value)} /></label>
       <label>上传照片<input type="file" accept="image/*" multiple onChange={(e) => onFiles(e.target.files, 'photo')} /></label>
       <div>{photos.map((u) => <img key={u} src={u} alt="照片" className="thumb" />)}</div>

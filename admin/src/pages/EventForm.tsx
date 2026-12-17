@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { eventService } from '../services';
 import { AdminApiError } from '../../core/api';
 import { adminMessageForError } from '../../core/auth';
+import { validateEventWindow } from '../../core/events';
 
 function toLocalInput(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -35,11 +36,21 @@ export default function EventForm({ id }: { id?: string }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const checkinStart = new Date(form.checkinStart);
+    const checkinEnd = new Date(form.checkinEnd);
+    const eventDate = new Date(form.eventDate);
+    const validation = validateEventWindow({
+      checkinStart, checkinEnd, eventDate, checkinDays: form.checkinDays,
+    });
+    if (validation) {
+      setMsg(adminMessageForError(validation));
+      return;
+    }
     const payload = {
       ...form,
-      checkinStart: new Date(form.checkinStart).toISOString(),
-      checkinEnd: new Date(form.checkinEnd).toISOString(),
-      eventDate: new Date(form.eventDate).toISOString(),
+      checkinStart: checkinStart.toISOString(),
+      checkinEnd: checkinEnd.toISOString(),
+      eventDate: eventDate.toISOString(),
     };
     try {
       if (id) await eventService.update(id, payload);

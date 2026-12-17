@@ -164,3 +164,26 @@ it('打卡窗口结束后提交打卡返回 403', async () => {
     .send({ day: 1, content: '过期', images: [] });
   expect(res.status).toBe(403);
 });
+
+it('admin 可读 /api/admin/events/:id/checkins 全部打卡(I2)', async () => {
+  const { admin, event } = await setupEvent();
+  const member = await makeUser();
+  const reg = await makeRegistration(event.id, member.id);
+  await prisma.checkin.create({ data: { registrationId: reg.id, day: 1, content: '书友打卡' } });
+
+  const res = await request(app)
+    .get(`/api/admin/events/${event.id}/checkins`)
+    .set('Authorization', `Bearer ${adminToken(admin.id)}`);
+  expect(res.status).toBe(200);
+  expect(res.body).toHaveLength(1);
+  expect(res.body[0].content).toBe('书友打卡');
+});
+
+it('非 admin 不能读 admin 打卡端点(I2)', async () => {
+  const { event } = await setupEvent();
+  const member = await makeUser();
+  const res = await request(app)
+    .get(`/api/admin/events/${event.id}/checkins`)
+    .set('Authorization', `Bearer ${memberToken(member.id)}`);
+  expect(res.status).toBe(403);
+});

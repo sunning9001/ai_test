@@ -8,6 +8,7 @@ import { eventsRouter } from './routes/events';
 import { registrationsRouter } from './routes/registrations';
 import { ticketsRouter } from './routes/tickets';
 import { reviewsRouter, uploadRouter } from './routes/reviews';
+import { adminRouter } from './routes/admin';
 
 export const app = express();
 
@@ -23,6 +24,7 @@ app.use('/api/events', reviewsRouter);
 app.use('/api/registrations', registrationsRouter);
 app.use('/api/tickets', ticketsRouter);
 app.use('/api/upload', uploadRouter);
+app.use('/api/admin', adminRouter);
 app.use('/uploads', express.static(uploadDir));
 
 app.get('/api/me/registrations', requireAuth, asyncHandler(async (req, res) => {

@@ -11,7 +11,7 @@ export interface Checkin {
 export function createCheckinAdminService(client: AdminApiClient) {
   return {
     async listEvent(eventId: string): Promise<Checkin[]> {
-      return (await client.get(`/api/events/${eventId}/checkins`)) as Checkin[];
+      return (await client.get(`/api/admin/events/${eventId}/checkins`)) as Checkin[];
     },
   };
 }

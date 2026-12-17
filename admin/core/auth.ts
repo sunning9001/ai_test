@@ -33,6 +33,13 @@ const MESSAGES: Record<string, string> = {
   WRONG_EVENT: '现场码不属于该活动',
   NOT_REGISTERED: '书友未报名该活动',
   UPLOAD_ERROR: '文件上传失败或过大',
+  INVALID_CHECKIN_WINDOW: '共读起止日期与天数不一致,请检查',
+  NOT_THIS_EVENT: '无权查看该活动的打卡',
+  LOAD_FAILED: '加载失败,请重试',
+  SAVE_FAILED: '保存失败,请重试',
+  VERIFY_FAILED: '验票失败,请重试',
+  SCENE_FAILED: '生成现场码失败,请重试',
+  LOGIN_FAILED: '登录失败,请重试',
 };
 
 export function adminMessageForError(code: string): string {

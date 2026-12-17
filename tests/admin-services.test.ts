@@ -51,7 +51,7 @@ describe('registrations & checkins (Task 4)', () => {
     const log: Call[] = [];
     const svc = createCheckinAdminService(clientWith(200, [], log));
     await svc.listEvent('e1');
-    expect(log[0]).toMatchObject({ method: 'GET', url: 'http://api/api/events/e1/checkins' });
+    expect(log[0]).toMatchObject({ method: 'GET', url: 'http://api/api/admin/events/e1/checkins' });
   });
 });
 
@@ -81,5 +81,58 @@ describe('tickets (Task 6)', () => {
     const svc2 = createTicketAdminService(clientWith(200, { sceneToken: 's', expiresAt: 'x' }, log));
     const sc = await svc2.sceneCode('e1'); expect(sc.sceneToken).toBe('s');
     expect(log[1]).toMatchObject({ method: 'POST', url: 'http://api/api/events/e1/scene-code' });
+  });
+});
+
+describe('review backfill (I3)', () => {
+  it('getReview 调 GET /api/events/:id/review 并返回已有内容', async () => {
+    const { createReviewAdminService } = require('../admin/core/reviews');
+    const log: Call[] = [];
+    const svc = createReviewAdminService(
+      clientWith(200, { photos: ['/uploads/a.png'], pptFiles: ['/uploads/b.pptx'], processText: '流程' }, log),
+      async () => '/uploads/x.png',
+    );
+    const r = await svc.getReview('e1');
+    expect(log[0]).toMatchObject({ method: 'GET', url: 'http://api/api/events/e1/review' });
+    expect(r).toEqual({ photos: ['/uploads/a.png'], pptFiles: ['/uploads/b.pptx'], processText: '流程' });
+  });
+});
+
+describe('event window validation (I6)', () => {
+  it('validateEventWindow 跨度匹配且日期有效返回 null', () => {
+    const { validateEventWindow } = require('../admin/core/events');
+    expect(validateEventWindow({
+      checkinStart: new Date('2026-12-01T00:00:00.000Z'),
+      checkinEnd: new Date('2026-12-15T00:00:00.000Z'),
+      eventDate: new Date('2026-12-15T10:00:00.000Z'),
+      checkinDays: 14,
+    })).toBeNull();
+  });
+  it('validateEventWindow 跨度不等于天数返回 INVALID_CHECKIN_WINDOW', () => {
+    const { validateEventWindow } = require('../admin/core/events');
+    expect(validateEventWindow({
+      checkinStart: new Date('2026-12-01T00:00:00.000Z'),
+      checkinEnd: new Date('2026-12-10T00:00:00.000Z'),
+      eventDate: new Date('2026-12-10T10:00:00.000Z'),
+      checkinDays: 14,
+    })).toBe('INVALID_CHECKIN_WINDOW');
+  });
+  it('validateEventWindow 结束早于或等于开始返回 INVALID_CHECKIN_WINDOW', () => {
+    const { validateEventWindow } = require('../admin/core/events');
+    expect(validateEventWindow({
+      checkinStart: new Date('2026-12-15T00:00:00.000Z'),
+      checkinEnd: new Date('2026-12-01T00:00:00.000Z'),
+      eventDate: new Date('2026-12-15T10:00:00.000Z'),
+      checkinDays: 14,
+    })).toBe('INVALID_CHECKIN_WINDOW');
+  });
+  it('validateEventWindow 无效日期返回 VALIDATION', () => {
+    const { validateEventWindow } = require('../admin/core/events');
+    expect(validateEventWindow({
+      checkinStart: new Date('not-a-date'),
+      checkinEnd: new Date('2026-12-15T00:00:00.000Z'),
+      eventDate: new Date('2026-12-15T10:00:00.000Z'),
+      checkinDays: 14,
+    })).toBe('VALIDATION');
   });
 });

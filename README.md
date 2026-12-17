@@ -84,7 +84,9 @@ npm test
 
 | 方法 | 路径 | 权限 | 说明 |
 |------|------|------|------|
+| GET | `/api/admin/events/:id/checkins` | admin | 查看某活动全部打卡 |
 | POST | `/api/upload` | admin | `multipart` 字段 `files`,→ `{urls}` |
+| POST | `/api/upload/member` | member | 书友上传打卡图片,→ `{urls}` |
 | PUT | `/api/events/:id/review` | admin | `{photos[],pptFiles[],processText}` |
 | GET | `/api/events/:id/review` | 公开 | 回顾数据 |
 | GET | `/uploads/:file` | 公开 | 静态文件 |

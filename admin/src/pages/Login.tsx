@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { api } from '../api';
-import { AdminApiError } from '../../core/api';
-import { adminMessageForError } from '../../core/auth';
-import { tokenStore } from '../api';
+import { api, tokenStore } from '../api';
 
 export default function Login() {
   const [username, setUsername] = useState('admin');
@@ -15,9 +12,8 @@ export default function Login() {
       const res = (await api.post('/api/auth/admin/login', { username, password })) as { token: string };
       tokenStore.set(res.token);
       window.location.hash = '#/events';
-    } catch (err) {
-      const code = err instanceof AdminApiError ? err.code : 'LOGIN_FAILED';
-      setMsg(adminMessageForError(code));
+    } catch {
+      setMsg('账号或密码错误');
     }
   };
 

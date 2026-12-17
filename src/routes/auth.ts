@@ -5,6 +5,7 @@ import { signToken } from '../auth';
 import { AppError, asyncHandler } from '../errors';
 import { prisma } from '../prisma';
 import { validateBody } from '../validate';
+import { getOpenid } from '../wechat';
 
 export const authRouter = Router();
 
@@ -23,5 +24,26 @@ authRouter.post(
       throw new AppError(401, 'UNAUTHORIZED', 'Invalid credentials');
     }
     res.json({ token: signToken({ sub: admin.id, role: 'admin' }) });
+  }),
+);
+
+const wechatSchema = z.object({
+  code: z.string().min(1),
+  name: z.string().min(1).default('书友'),
+  phone: z.string().default(''),
+});
+
+authRouter.post(
+  '/wechat',
+  validateBody(wechatSchema),
+  asyncHandler(async (req, res) => {
+    const { code, name, phone } = req.body as z.infer<typeof wechatSchema>;
+    const openid = await getOpenid(code);
+    const user = await prisma.user.upsert({
+      where: { openid },
+      update: {},
+      create: { openid, name, phone },
+    });
+    res.json({ token: signToken({ sub: user.id, role: 'member' }), user });
   }),
 );

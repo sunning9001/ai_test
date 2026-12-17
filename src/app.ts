@@ -1,4 +1,5 @@
 import express from 'express';
+import { uploadDir } from './services/file';
 import { requireAdmin, requireAuth } from './auth';
 import { asyncHandler, errorHandler } from './errors';
 import { prisma } from './prisma';
@@ -6,6 +7,7 @@ import { authRouter } from './routes/auth';
 import { eventsRouter } from './routes/events';
 import { registrationsRouter } from './routes/registrations';
 import { ticketsRouter } from './routes/tickets';
+import { reviewsRouter, uploadRouter } from './routes/reviews';
 
 export const app = express();
 
@@ -17,8 +19,11 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/events', eventsRouter);
+app.use('/api/events', reviewsRouter);
 app.use('/api/registrations', registrationsRouter);
 app.use('/api/tickets', ticketsRouter);
+app.use('/api/upload', uploadRouter);
+app.use('/uploads', express.static(uploadDir));
 
 app.get('/api/me/registrations', requireAuth, asyncHandler(async (req, res) => {
   const list = await prisma.registration.findMany({

@@ -59,14 +59,14 @@ describe('reviews & upload (Task 5)', () => {
   it('saveReview 调 PUT /api/events/:id/review', async () => {
     const { createReviewAdminService } = require('../admin/core/reviews');
     const log: Call[] = [];
-    const svc = createReviewAdminService(clientWith(200, {}, log), async () => ({ urls: ['/uploads/a.png'] }));
+    const svc = createReviewAdminService(clientWith(200, {}, log), async () => '/uploads/a.png');
     await svc.saveReview('e1', { photos: [], pptFiles: [], processText: '流程' });
     expect(log[0]).toMatchObject({ method: 'PUT', url: 'http://api/api/events/e1/review' });
   });
   it('uploadFile 返回 url', async () => {
     const { createReviewAdminService } = require('../admin/core/reviews');
     const log: Call[] = [];
-    const svc = createReviewAdminService(clientWith(200, {}, log), async () => ({ urls: ['/uploads/x.png'] }));
+    const svc = createReviewAdminService(clientWith(200, {}, log), async () => '/uploads/x.png');
     expect(await svc.uploadFile('/tmp/a.png')).toBe('/uploads/x.png');
   });
 });

@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  events       Event[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  openid    String   @unique
+  name      String
+  phone     String
+  createdAt DateTime @default(now())
+  registrations Registration[]
+}
+
+model Event {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  location     String
+  coverUrl     String?
+  checkinStart DateTime
+  checkinEnd   DateTime
+  checkinDays  Int      @default(14)
+  requireText  Boolean  @default(true)
+  requireImage Boolean  @default(false)
+  maxImages    Int      @default(9)
+  eventDate    DateTime
+  createdAt    DateTime @default(now())
+  createdById  String
+  createdBy    Admin    @relation(fields: [createdById], references: [id])
+  registrations Registration[]
+  reviews      Review[]
+}
+
+model Registration {
+  id         String    @id @default(cuid())
+  eventId    String
+  userId     String
+  name       String
+  phone      String
+  checkedIn  Boolean   @default(false)
+  checkedInAt DateTime?
+  createdAt  DateTime  @default(now())
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkins   Checkin[]
+  redemptions TicketRedemption[]
+  @@unique([eventId, userId])
+}
+
+model Checkin {
+  id             String   @id @default(cuid())
+  registrationId String
+  day            Int
+  content        String
+  images         String   @default("[]")
+  createdAt      DateTime @default(now())
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  @@unique([registrationId, day])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  eventId     String
+  photos      String   @default("[]")
+  pptFiles    String   @default("[]")
+  processText String   @default("")
+  createdAt   DateTime @default(now())
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model TicketRedemption {
+  id             String   @id @default(cuid())
+  token          String   @unique
+  registrationId String
+  createdAt      DateTime @default(now())
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+}

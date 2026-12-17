@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "pages/events/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "多巴胺读书会",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  }
+}

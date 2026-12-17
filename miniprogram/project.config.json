@@ -1,0 +1,11 @@
+{
+  "appid": "touristappid",
+  "projectname": "reading-club-miniprogram",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true
+  }
+}

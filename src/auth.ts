@@ -21,6 +21,22 @@ export function signToken(payload: AuthPayload): string {
   return jwt.sign(payload, env.JWT_SECRET);
 }
 
+export interface RegistrationTokenPayload {
+  registrationId: string;
+}
+
+export function signRegistrationToken(registrationId: string): string {
+  return jwt.sign({ registrationId }, env.JWT_SECRET);
+}
+
+export function verifyRegistrationToken(token: string): RegistrationTokenPayload {
+  try {
+    return jwt.verify(token, env.JWT_SECRET) as RegistrationTokenPayload;
+  } catch {
+    throw new AppError(400, 'INVALID_TOKEN', 'Invalid registration code');
+  }
+}
+
 export function verifyToken(token: string): AuthPayload {
   try {
     return jwt.verify(token, env.JWT_SECRET) as AuthPayload;

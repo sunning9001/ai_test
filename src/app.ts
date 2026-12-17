@@ -1,8 +1,10 @@
 import express from 'express';
-import { requireAdmin } from './auth';
-import { errorHandler } from './errors';
+import { requireAdmin, requireAuth } from './auth';
+import { asyncHandler, errorHandler } from './errors';
+import { prisma } from './prisma';
 import { authRouter } from './routes/auth';
 import { eventsRouter } from './routes/events';
+import { registrationsRouter } from './routes/registrations';
 
 export const app = express();
 
@@ -14,6 +16,15 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/events', eventsRouter);
+app.use('/api/registrations', registrationsRouter);
+
+app.get('/api/me/registrations', requireAuth, asyncHandler(async (req, res) => {
+  const list = await prisma.registration.findMany({
+    where: { userId: req.user!.sub },
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json(list);
+}));
 
 app.get('/api/admin/ping', requireAdmin, (_req, res) => {
   res.json({ ok: true });

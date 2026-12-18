@@ -14,6 +14,7 @@ import {
   initialDay,
   remainingImageSlots,
 } from '../miniprogram/core/checkin';
+import { validateRegistrationInput } from '../miniprogram/core/session';
 
 describe('getEventStatus', () => {
   const base = {
@@ -111,5 +112,15 @@ describe('checkin page data', () => {
     expect(initialDay(3, [1, 2, 3])).toBe(1);
     expect(remainingImageSlots(3, 1)).toBe(2);
     expect(remainingImageSlots(3, 5)).toBe(0);
+  });
+});
+
+describe('validateRegistrationInput', () => {
+  it('姓名必填、手机号选填但填了须 11 位数字', () => {
+    expect(validateRegistrationInput('', '')).toBe('请填写姓名');
+    expect(validateRegistrationInput(' 张三 ', '')).toBeNull();
+    expect(validateRegistrationInput('张三', '13800138000')).toBeNull();
+    expect(validateRegistrationInput('张三', '138')).toBe('请输入 11 位手机号');
+    expect(validateRegistrationInput('张三', '138 0013 8000')).toBe('请输入 11 位手机号');
   });
 });

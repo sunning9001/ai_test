@@ -21,6 +21,15 @@ export async function ensureLoggedIn(
   return false;
 }
 
+export function validateRegistrationInput(name: string, phone: string): string | null {
+  if (name.trim() === '') return '请填写姓名';
+  const trimmedPhone = phone.trim();
+  if (trimmedPhone !== '' && !/^\d{11}$/.test(trimmedPhone)) {
+    return '请输入 11 位手机号';
+  }
+  return null;
+}
+
 export function createSessionService(client: ApiClient, saveToken: (token: string) => void) {
   return {
     async loginWithWechat(code: string): Promise<WechatLoginResult> {

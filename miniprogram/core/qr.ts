@@ -1,4 +1,4 @@
-import qrcode from 'qrcode-generator';
+import qrcode = require('../vendor/qrcode');
 
 export interface QrMatrix {
   count: number;

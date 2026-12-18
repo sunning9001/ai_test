@@ -33,18 +33,25 @@ Page({
   drawQr(token: string) {
     const { count, cells } = qrMatrix(token);
     const query = wx.createSelectorQuery();
-    query.select('#qrCanvas').fields({ node: true, size: true }).exec((res: Array<{ node?: { getContext: (s: string) => CanvasRenderingContext2D }; width: number }>) => {
-      if (!res[0]?.node) return;
-      const canvas = res[0].node;
+    query.select('#qrCanvas').fields({ node: true, size: true }).exec((res: Array<{ node?: { width: number; height: number; getContext: (s: string) => CanvasRenderingContext2D }; width: number }>) => {
+      const info = res[0];
+      const canvas = info?.node;
+      if (!canvas || !info.width) return;
       const ctx = canvas.getContext('2d');
-      const size = res[0].width;
-      const cell = size / count;
+      const dpr = (wx.getWindowInfo ? wx.getWindowInfo().pixelRatio : wx.getSystemInfoSync().pixelRatio) || 1;
+      const size = info.width;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+      const quiet = 2;
+      const total = count + quiet * 2;
+      const cell = size / total;
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, size, size);
       ctx.fillStyle = '#000';
       for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
-          if (cells[r][c]) ctx.fillRect(c * cell, r * cell, cell, cell);
+          if (cells[r][c]) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
         }
       }
     });

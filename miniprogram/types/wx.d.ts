@@ -11,4 +11,5 @@ declare const wx: WxGlobal;
 interface CanvasRenderingContext2D {
   fillStyle: string;
   fillRect(x: number, y: number, w: number, h: number): void;
+  scale(x: number, y: number): void;
 }

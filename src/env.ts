@@ -12,6 +12,7 @@ const schema = z.object({
   UPLOAD_MAX_BYTES: z.coerce.number().int().positive().default(20 * 1024 * 1024),
   WECHAT_APPID: z.string().default(''),
   WECHAT_SECRET: z.string().default(''),
+  ALLOW_DEV_WECHAT_LOGIN: z.string().default(''),
 });
 
 export const env = schema.parse(process.env);

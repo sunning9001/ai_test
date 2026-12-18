@@ -1,7 +1,12 @@
 import { AppError } from './errors';
 import { env } from './env';
 
+const DEV_OPENID = 'dev-openid-local';
+
 export async function getOpenid(code: string): Promise<string> {
+  if (env.ALLOW_DEV_WECHAT_LOGIN === 'true' && (!env.WECHAT_APPID || !env.WECHAT_SECRET)) {
+    return DEV_OPENID;
+  }
   const url =
     'https://api.weixin.qq.com/sns/jscode2session' +
     `?appid=${encodeURIComponent(env.WECHAT_APPID)}` +

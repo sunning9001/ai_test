@@ -6,6 +6,17 @@ export interface ReviewData {
   processText: string;
 }
 
+export interface ReviewSaveState {
+  eventId: string;
+  saving: boolean;
+  uploading: boolean;
+  loadFailed: boolean;
+}
+
+export function isReviewSaveDisabled(state: ReviewSaveState): boolean {
+  return state.saving || state.uploading || !state.eventId.trim() || state.loadFailed;
+}
+
 export function createReviewAdminService<TFile>(
   client: AdminApiClient,
   uploadFn: (file: TFile) => Promise<string>,

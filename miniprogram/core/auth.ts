@@ -41,6 +41,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   IMAGE_REQUIRED: '请上传至少一张图片',
   TOO_MANY_IMAGES: '图片数量超过上限',
   UPLOAD_ERROR: '图片上传失败,请重试',
+  SUBMIT_FAILED: '提交失败,请重试',
+  REGISTER_FAILED: '报名失败,请重试',
   INVALID_DAY: '打卡天数无效',
 };
 

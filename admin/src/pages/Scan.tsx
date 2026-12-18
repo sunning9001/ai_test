@@ -6,6 +6,7 @@ import { AdminApiError } from '../../core/api';
 import { adminMessageForError } from '../../core/auth';
 import { formatAdminTime } from '../../core/format';
 import { isSceneExpired } from '../../core/tickets';
+import { activeSceneForEvent, isActiveRun } from '../../core/scan';
 
 function qrDataUrl(text: string): string {
   const qr = qrcode(0, 'M');
@@ -40,6 +41,7 @@ interface VerifyResult {
 }
 
 interface SceneState {
+  eventId: string;
   img: string;
   expiresAt: string;
 }
@@ -60,6 +62,8 @@ export default function Scan({ id }: { id?: string }) {
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
   const scanRunRef = useRef(0);
+  const verifyRunRef = useRef(0);
+  const eventIdRef = useRef(eventId);
 
   const stopScan = useCallback(() => {
     scanRunRef.current += 1;
@@ -77,36 +81,48 @@ export default function Scan({ id }: { id?: string }) {
     setScanning(false);
   }, []);
 
-  useEffect(() => () => stopScan(), [stopScan]);
+  useEffect(
+    () => () => {
+      verifyRunRef.current += 1;
+      stopScan();
+    },
+    [stopScan],
+  );
+
+  const activeScene = activeSceneForEvent(scene, eventId);
 
   useEffect(() => {
-    if (!scene) return;
+    if (!activeScene) return;
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [scene]);
+  }, [activeScene]);
 
   const verifyToken = useCallback(
     async (raw: string) => {
       const value = raw.trim();
       if (!value) return;
+      const runId = verifyRunRef.current + 1;
+      verifyRunRef.current = runId;
       stopScan();
       setToken(value);
       setVerifying(true);
       setResult(null);
       try {
         const res = await ticketService.verify(value);
+        if (!isActiveRun(runId, verifyRunRef.current)) return;
         setResult(
           res.status === 'already'
             ? { tone: 'warn', title: '该报名码已核销' }
             : { tone: 'success', title: '验票成功' },
         );
       } catch (err) {
+        if (!isActiveRun(runId, verifyRunRef.current)) return;
         setResult({
           tone: 'error',
           title: adminMessageForError(err instanceof AdminApiError ? err.code : 'VERIFY_FAILED'),
         });
       } finally {
-        setVerifying(false);
+        if (isActiveRun(runId, verifyRunRef.current)) setVerifying(false);
       }
     },
     [stopScan],
@@ -117,6 +133,7 @@ export default function Scan({ id }: { id?: string }) {
       stopScan();
       return;
     }
+    if (verifying) return;
     const Detector = getBarcodeDetector();
     const mediaDevices = navigator.mediaDevices;
     if (!Detector || !mediaDevices?.getUserMedia) {
@@ -132,7 +149,7 @@ export default function Scan({ id }: { id?: string }) {
         video: { facingMode: { ideal: 'environment' } },
         audio: false,
       });
-      if (scanRunRef.current !== runId) {
+      if (!isActiveRun(runId, scanRunRef.current)) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -145,6 +162,7 @@ export default function Scan({ id }: { id?: string }) {
       }
       video.srcObject = stream;
       await video.play();
+      if (!isActiveRun(runId, scanRunRef.current)) return;
       let detector: BarcodeDetectorLike;
       try {
         detector = new Detector({ formats: ['qr_code'] });
@@ -152,9 +170,10 @@ export default function Scan({ id }: { id?: string }) {
         detector = new Detector();
       }
       const tick = async () => {
-        if (scanRunRef.current !== runId) return;
+        if (!isActiveRun(runId, scanRunRef.current)) return;
         try {
           const codes = await detector.detect(video);
+          if (!isActiveRun(runId, scanRunRef.current)) return;
           const raw = codes.find((c) => typeof c.rawValue === 'string' && c.rawValue.trim() !== '')?.rawValue;
           if (raw) {
             void verifyToken(raw);
@@ -163,14 +182,14 @@ export default function Scan({ id }: { id?: string }) {
         } catch {
           // 单帧识别失败时继续下一帧
         }
-        if (scanRunRef.current !== runId) return;
+        if (!isActiveRun(runId, scanRunRef.current)) return;
         timerRef.current = window.setTimeout(() => {
           void tick();
         }, 250);
       };
       void tick();
     } catch (err) {
-      if (scanRunRef.current !== runId) return;
+      if (!isActiveRun(runId, scanRunRef.current)) return;
       stopScan();
       const name = err instanceof Error ? err.name : '';
       const title =
@@ -179,18 +198,21 @@ export default function Scan({ id }: { id?: string }) {
           : '无法开启摄像头，请手动粘贴报名码';
       setResult({ tone: 'error', title });
     }
-  }, [scanning, stopScan, verifyToken]);
+  }, [scanning, stopScan, verifying, verifyToken]);
 
   const generateScene = async () => {
     const trimmed = eventId.trim();
     if (!trimmed || generating) return;
     setGenerating(true);
     setSceneError('');
+    setScene(null);
     try {
       const res = await ticketService.sceneCode(trimmed, minutes);
-      setScene({ img: qrDataUrl(res.sceneToken), expiresAt: res.expiresAt });
+      if (eventIdRef.current.trim() !== trimmed) return;
+      setScene({ eventId: trimmed, img: qrDataUrl(res.sceneToken), expiresAt: res.expiresAt });
       setNowMs(Date.now());
     } catch (err) {
+      if (eventIdRef.current.trim() !== trimmed) return;
       setSceneError(adminMessageForError(err instanceof AdminApiError ? err.code : 'SCENE_FAILED'));
     } finally {
       setGenerating(false);
@@ -202,7 +224,7 @@ export default function Scan({ id }: { id?: string }) {
     window.location.hash = '#/login';
   };
 
-  const expired = scene ? isSceneExpired(scene.expiresAt, nowMs) : false;
+  const expired = activeScene ? isSceneExpired(activeScene.expiresAt, nowMs) : false;
   const hasEventId = eventId.trim() !== '';
 
   return (
@@ -225,7 +247,13 @@ export default function Scan({ id }: { id?: string }) {
             className="scan-input"
             value={eventId}
             placeholder="输入活动 ID"
-            onChange={(e) => setEventId(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              eventIdRef.current = next;
+              setEventId(next);
+              setScene(null);
+              setSceneError('');
+            }}
           />
           {!hasEventId && (
             <p className="scan-hint">填写活动 ID 后可生成现场签到码；验证报名码无需活动 ID。</p>
@@ -238,6 +266,7 @@ export default function Scan({ id }: { id?: string }) {
           <button
             type="button"
             className={`scan-btn ${scanning ? 'scan-btn-secondary' : 'scan-btn-primary'}`}
+            disabled={verifying}
             onClick={() => void startScan()}
           >
             {scanning ? '停止扫码' : '扫码验票'}
@@ -312,12 +341,12 @@ export default function Scan({ id }: { id?: string }) {
               {sceneError}
             </div>
           )}
-          {scene && (
+          {activeScene && (
             <>
               <div className="scan-qr-card">
                 <img
                   className={`scan-qr ${expired ? 'is-expired' : ''}`}
-                  src={scene.img}
+                  src={activeScene.img}
                   alt="现场签到二维码"
                 />
               </div>
@@ -327,7 +356,7 @@ export default function Scan({ id }: { id?: string }) {
                 </div>
               ) : (
                 <p className="scan-caption">
-                  书友用小程序扫码自助签到 · 有效至 {formatAdminTime(scene.expiresAt)}
+                  书友用小程序扫码自助签到 · 有效至 {formatAdminTime(activeScene.expiresAt)}
                 </p>
               )}
             </>

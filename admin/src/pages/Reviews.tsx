@@ -5,6 +5,7 @@ import { adminMessageForError } from '../../core/auth';
 import { config } from '../../core/config';
 import { resolveAdminAssetUrl } from '../../core/assets';
 import { fileNameFromUrl } from '../../core/format';
+import { isReviewSaveDisabled } from '../../core/reviews';
 import ImageWithFallback from '../components/ImageWithFallback';
 
 interface Banner {
@@ -17,7 +18,7 @@ export default function Reviews({ id }: { id?: string }) {
   const [processText, setProcessText] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [pptFiles, setPptFiles] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(id));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -125,6 +126,10 @@ export default function Reviews({ id }: { id?: string }) {
     const trimmed = eventId.trim();
     if (!trimmed) {
       setBanner({ tone: 'error', text: '请先填写活动 ID' });
+      return;
+    }
+    if (loadFailed) {
+      setBanner({ tone: 'error', text: '加载失败，请先重试加载后再保存' });
       return;
     }
     if (saving) return;
@@ -287,12 +292,13 @@ export default function Reviews({ id }: { id?: string }) {
               type="button"
               className="btn btn-primary"
               onClick={() => void save()}
-              disabled={saving || uploading || !eventId.trim()}
+              disabled={isReviewSaveDisabled({ eventId, saving, uploading, loadFailed })}
             >
               {saving ? '保存中…' : '保存回顾'}
             </button>
             {uploading && <span className="muted">文件上传中…</span>}
             {!eventId.trim() && <span className="muted">填写活动 ID 后可保存回顾</span>}
+            {loadFailed && <span className="muted">加载失败，请先重试加载</span>}
           </div>
         </div>
       )}

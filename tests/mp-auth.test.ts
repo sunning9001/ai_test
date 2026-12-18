@@ -47,3 +47,11 @@ it('messageForError 覆盖打卡/上传/登录错误码', () => {
   expect(messageForError('CONTENT_REQUIRED')).toMatch(/读后感/);
   expect(messageForError('UPLOAD_ERROR')).toMatch(/上传/);
 });
+
+it('messageForError 为提交/报名网络失败兜底中文文案', () => {
+  for (const code of ['SUBMIT_FAILED', 'REGISTER_FAILED']) {
+    const text = messageForError(code);
+    expect(text).toMatch(/失败/);
+    expect(text).not.toContain(code);
+  }
+});

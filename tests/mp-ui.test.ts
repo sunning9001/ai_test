@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import ts from 'typescript';
 import { getEventStatus } from '../miniprogram/core/event-status';
 import {
   formatMonthDay,
@@ -131,5 +134,41 @@ describe('isEmptyReview', () => {
     expect(isEmptyReview({ photos: [], pptFiles: [], processText: '   ' })).toBe(true);
     expect(isEmptyReview({ photos: ['/uploads/a.png'], pptFiles: [], processText: '' })).toBe(false);
     expect(isEmptyReview({ photos: [], pptFiles: [], processText: '流程' })).toBe(false);
+  });
+});
+
+describe('checkin page lifecycle', () => {
+  it('首次显示只加载一次，返回页面后 onShow 重新加载', () => {
+    const source = fs.readFileSync(path.join(__dirname, '../miniprogram/pages/checkin/index.ts'), 'utf8');
+    const js = ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2018 },
+    }).outputText;
+    const stubRequire = (id: string) => {
+      if (id.endsWith('core/runtime')) {
+        return { apiClient: {}, tokenStore: { isLoggedIn: () => false }, uploadImage: jest.fn() };
+      }
+      if (id.endsWith('core/checkin')) return { createCheckinService: () => ({}) };
+      if (id.endsWith('core/events')) return { createEventService: () => ({}) };
+      if (id.endsWith('core/auth')) return { messageForError: () => '' };
+      return {};
+    };
+    let config: any;
+    const run = new Function('require', 'Page', 'module', 'exports', js);
+    run(stubRequire, (c: any) => { config = c; }, { exports: {} }, {});
+    expect(config).toBeDefined();
+    const page: any = {
+      data: { ...config.data },
+      ...config,
+      setData(patch: any, cb?: () => void) {
+        Object.assign(this.data, patch);
+        cb?.();
+      },
+      load: jest.fn(),
+    };
+    page.onLoad({ id: 'e1' });
+    page.onShow();
+    expect(page.load).toHaveBeenCalledTimes(1);
+    page.onShow();
+    expect(page.load).toHaveBeenCalledTimes(2);
   });
 });

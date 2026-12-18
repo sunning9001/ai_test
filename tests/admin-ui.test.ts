@@ -2,6 +2,8 @@ import { getEventStatus } from '../admin/core/event-status';
 import { formatAdminDateTime, formatAdminTime, fileNameFromUrl } from '../admin/core/format';
 import { parseCheckinImages } from '../admin/core/checkins';
 import { isSceneExpired } from '../admin/core/tickets';
+import { isActiveRun, activeSceneForEvent } from '../admin/core/scan';
+import { isReviewSaveDisabled } from '../admin/core/reviews';
 
 describe('admin event status', () => {
   const base = {
@@ -48,5 +50,29 @@ describe('admin checkin parse & scene expiry', () => {
     expect(isSceneExpired(new Date(at).toISOString(), at - 1)).toBe(false);
     expect(isSceneExpired(new Date(at).toISOString(), at)).toBe(true);
     expect(isSceneExpired('not-a-date', at)).toBe(true);
+  });
+});
+
+describe('scan run guards & scene ownership', () => {
+  it('取消或新一次验票后旧 run 的异步结果失效', () => {
+    expect(isActiveRun(1, 1)).toBe(true);
+    expect(isActiveRun(1, 2)).toBe(false);
+  });
+
+  it('仅展示当前活动 ID 生成的现场码', () => {
+    const scene = { eventId: 'e1', img: 'data:image/gif;base64,x', expiresAt: '2026-12-18T09:15:00.000Z' };
+    expect(activeSceneForEvent(scene, ' e1 ')).toBe(scene);
+    expect(activeSceneForEvent(scene, 'e2')).toBeNull();
+    expect(activeSceneForEvent(null, 'e1')).toBeNull();
+  });
+});
+
+describe('review save guard', () => {
+  it('加载失败/保存中/上传中/缺活动 ID 时禁用保存', () => {
+    expect(isReviewSaveDisabled({ eventId: 'e1', saving: false, uploading: false, loadFailed: false })).toBe(false);
+    expect(isReviewSaveDisabled({ eventId: 'e1', saving: false, uploading: false, loadFailed: true })).toBe(true);
+    expect(isReviewSaveDisabled({ eventId: 'e1', saving: true, uploading: false, loadFailed: false })).toBe(true);
+    expect(isReviewSaveDisabled({ eventId: 'e1', saving: false, uploading: true, loadFailed: false })).toBe(true);
+    expect(isReviewSaveDisabled({ eventId: '  ', saving: false, uploading: false, loadFailed: false })).toBe(true);
   });
 });

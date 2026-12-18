@@ -69,6 +69,8 @@ Page({
   },
   onLoad(query: { id?: string }) {
     this.setData({ eventId: query.id || '' });
+  },
+  onShow() {
     this.load();
   },
   async load() {
@@ -192,9 +194,14 @@ Page({
       return;
     }
     this.setData({ submitting: true, err: '' });
+    const urls: string[] = [];
     try {
-      const urls: string[] = [];
       for (const path of images) urls.push(await uploadImage(path));
+    } catch {
+      this.setData({ submitting: false, err: messageForError('UPLOAD_ERROR') });
+      return;
+    }
+    try {
       await checkins.submitCheckin(registrationId, day, content, urls);
     } catch (e) {
       const code = e instanceof ApiError ? e.code : 'SUBMIT_FAILED';

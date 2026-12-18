@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/server.js",
+    "start": "node --env-file-if-exists=.env dist/server.js",
     "dev": "ts-node-dev --respawn src/server.ts",
     "test": "jest --runInBand",
-    "seed": "ts-node prisma/seed.ts",
+    "seed": "node --env-file-if-exists=.env -r ts-node/register prisma/seed.ts",
     "typecheck:mp": "tsc --noEmit -p miniprogram/tsconfig.json"
   },
   "dependencies": {

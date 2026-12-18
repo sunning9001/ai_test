@@ -1,10 +1,63 @@
-<view class="page" wx:if="{{event}}">
-  <view class="title">{{event.title}}</view>
-  <view class="meta">地点：{{event.location}}</view>
-  <view class="meta">共读：{{event.checkinDays}} 天</view>
-  <view class="desc">{{event.description}}</view>
-  <button class="btn" bindtap="goRegister">报名参加</button>
-  <button class="btn" bindtap="goCheckin">每日打卡</button>
-  <button class="btn" bindtap="goScan">扫码签到</button>
-  <button class="btn" bindtap="goReviews">活动回顾</button>
+<view class="page">
+  <block wx:if="{{loading}}">
+    <view class="card">
+      <view class="skeleton sk-tag"></view>
+      <view class="skeleton sk-title"></view>
+      <view class="skeleton sk-line"></view>
+      <view class="skeleton sk-short"></view>
+    </view>
+    <view class="card">
+      <view class="skeleton sk-line"></view>
+      <view class="skeleton sk-short"></view>
+    </view>
+  </block>
+
+  <view wx:elif="{{notFound}}" class="card empty-state">
+    <view class="empty-badge">读</view>
+    <view class="empty-title">活动不存在</view>
+    <view class="empty-desc">可能已下架或链接有误</view>
+    <button class="btn btn-secondary empty-action" bindtap="backToList">返回活动列表</button>
+  </view>
+
+  <view wx:elif="{{error}}" class="card empty-state">
+    <view class="empty-badge">读</view>
+    <view class="empty-title">加载失败，请重试</view>
+    <view class="empty-desc">暂时没能获取到活动信息</view>
+    <button class="btn btn-secondary empty-action" bindtap="retry">重试</button>
+  </view>
+
+  <block wx:else>
+    <view class="card hero-card">
+      <view class="tag tag-{{status.tone}}">{{status.label}}</view>
+      <view class="hero-title">{{event.title}}</view>
+      <view class="meta-row">地点 · {{event.location || '待定'}}</view>
+      <view class="meta-row">共读 {{rangeText}}</view>
+      <view class="meta-row">线下活动 · {{eventDateText}}</view>
+      <view class="hero-desc">{{event.description || '暂无活动介绍'}}</view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">共读安排</view>
+      <view class="arrange-row">
+        <text class="arrange-label">共读时间</text>
+        <text class="arrange-value">{{rangeText}}</text>
+      </view>
+      <view class="arrange-row">
+        <text class="arrange-label">共读天数</text>
+        <text class="arrange-value">{{event.checkinDays}} 天</text>
+      </view>
+      <view class="rule-tags">
+        <view wx:for="{{ruleTags}}" wx:key="*this" class="tag tag-mint rule-tag">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="actions">
+      <button class="btn btn-primary" bindtap="goRegister">报名参加</button>
+      <view class="action-row">
+        <button class="btn btn-secondary" bindtap="goCheckin">每日打卡</button>
+        <button class="btn btn-secondary" bindtap="goScan">扫码签到</button>
+      </view>
+      <button class="btn btn-secondary" bindtap="goReviews">活动回顾</button>
+    </view>
+  </block>
 </view>

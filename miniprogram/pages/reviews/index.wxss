@@ -1,6 +1,117 @@
-.page { padding: 24rpx; }
-.title { font-size: 36rpx; font-weight: bold; }
-.section { font-size: 30rpx; font-weight: bold; margin: 28rpx 0 12rpx; }
-.photo { width: 100%; border-radius: 8rpx; margin-bottom: 12rpx; }
-.text { line-height: 1.6; }
-.link { color: #576b95; margin: 8rpx 0; word-break: break-all; }
+.skeleton-card {
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: 32rpx;
+  padding: 36rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 2rpx 0 rgba(36, 31, 28, 0.04), 0 12rpx 32rpx rgba(36, 31, 28, 0.06);
+}
+
+.sk-title {
+  width: 55%;
+  height: 36rpx;
+  margin-bottom: 24rpx;
+}
+
+.sk-line {
+  width: 82%;
+}
+
+.sk-short {
+  width: 48%;
+  margin-bottom: 0;
+}
+
+.section-block {
+  margin-bottom: 8rpx;
+}
+
+.section-heading {
+  margin: 28rpx 0 16rpx;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.photo-item {
+  aspect-ratio: 1 / 1;
+  border-radius: 24rpx;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.photo-failed {
+  min-height: 0;
+  height: 100%;
+  border-radius: 24rpx;
+  font-size: 22rpx;
+}
+
+.text-card {
+  padding: 32rpx;
+}
+
+.process-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.ppt-card {
+  padding: 8rpx 32rpx;
+}
+
+.ppt-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.ppt-item:last-child {
+  border-bottom: none;
+}
+
+.ppt-badge {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  background: var(--primary-soft);
+  color: #A93218;
+  font-size: 22rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ppt-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.ppt-arrow {
+  color: var(--ink-3);
+  font-size: 36rpx;
+  flex-shrink: 0;
+}
+
+.empty-action {
+  width: 280rpx;
+  margin: 28rpx auto 0;
+}

@@ -1,11 +1,74 @@
 <view class="page">
-  <view class="title">活动回顾</view>
-  <view wx:if="{{review}}">
-    <view class="section">活动照片</view>
-    <image wx:for="{{review.photos}}" wx:key="*this" src="{{item}}" class="photo" bindtap="previewImage" data-url="{{item}}" mode="widthFix" />
-    <view class="section">流程回顾</view>
-    <view class="text">{{review.processText}}</view>
-    <view class="section">PPT 资料</view>
-    <view wx:for="{{review.pptFiles}}" wx:key="*this" class="link">{{item}}</view>
+  <view class="eyebrow">多巴胺读书会</view>
+  <view class="page-title">活动回顾</view>
+
+  <block wx:if="{{loading}}">
+    <view class="skeleton-card">
+      <view class="skeleton sk-title"></view>
+      <view class="skeleton sk-line"></view>
+      <view class="skeleton sk-short"></view>
+    </view>
+    <view class="skeleton-card">
+      <view class="skeleton sk-line"></view>
+      <view class="skeleton sk-short"></view>
+    </view>
+  </block>
+
+  <view wx:elif="{{error}}" class="card empty-state">
+    <view class="empty-badge">读</view>
+    <view class="empty-title">回顾加载失败，请重试</view>
+    <view class="empty-desc">检查网络后再试一次</view>
+    <button class="btn btn-secondary empty-action" bindtap="load">重试</button>
   </view>
+
+  <view wx:elif="{{isEmpty}}" class="card empty-state">
+    <view class="empty-badge">读</view>
+    <view class="empty-title">本期回顾整理中，敬请期待</view>
+    <view class="empty-desc">主理人上传后会展示在这里</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{photos.length}}" class="section-block">
+      <view class="section-title section-heading">活动照片</view>
+      <view class="photo-grid">
+        <view wx:for="{{photos}}" wx:key="url" class="photo-item">
+          <image
+            wx:if="{{!item.failed}}"
+            src="{{item.url}}"
+            mode="aspectFill"
+            class="photo"
+            bindtap="previewImage"
+            binderror="onPhotoError"
+            data-url="{{item.url}}"
+            data-index="{{index}}"
+          />
+          <view wx:else class="thumb-failed photo-failed">图片加载失败</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{processText}}" class="section-block">
+      <view class="section-title section-heading">流程回顾</view>
+      <view class="card text-card">
+        <view class="process-text">{{processText}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{pptFiles.length}}" class="section-block">
+      <view class="section-title section-heading">资料下载</view>
+      <view class="card ppt-card">
+        <view
+          wx:for="{{pptFiles}}"
+          wx:key="url"
+          class="ppt-item"
+          bindtap="openPpt"
+          data-url="{{item.url}}"
+        >
+          <view class="ppt-badge">PPT</view>
+          <view class="ppt-name">{{item.name}}</view>
+          <view class="ppt-arrow">›</view>
+        </view>
+      </view>
+    </view>
+  </block>
 </view>

@@ -15,6 +15,7 @@ import {
   remainingImageSlots,
 } from '../miniprogram/core/checkin';
 import { validateRegistrationInput } from '../miniprogram/core/session';
+import { isEmptyReview } from '../miniprogram/core/reviews';
 
 describe('getEventStatus', () => {
   const base = {
@@ -122,5 +123,13 @@ describe('validateRegistrationInput', () => {
     expect(validateRegistrationInput('张三', '13800138000')).toBeNull();
     expect(validateRegistrationInput('张三', '138')).toBe('请输入 11 位手机号');
     expect(validateRegistrationInput('张三', '138 0013 8000')).toBe('请输入 11 位手机号');
+  });
+});
+
+describe('isEmptyReview', () => {
+  it('无照片、无 PPT 且文字为空白时为空', () => {
+    expect(isEmptyReview({ photos: [], pptFiles: [], processText: '   ' })).toBe(true);
+    expect(isEmptyReview({ photos: ['/uploads/a.png'], pptFiles: [], processText: '' })).toBe(false);
+    expect(isEmptyReview({ photos: [], pptFiles: [], processText: '流程' })).toBe(false);
   });
 });

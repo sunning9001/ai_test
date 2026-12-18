@@ -6,6 +6,12 @@ export interface Review {
   processText: string;
 }
 
+export function isEmptyReview(review: Pick<Review, 'photos' | 'pptFiles' | 'processText'>): boolean {
+  const photos = review.photos || [];
+  const pptFiles = review.pptFiles || [];
+  return photos.length === 0 && pptFiles.length === 0 && (review.processText || '').trim() === '';
+}
+
 export function createReviewService(client: ApiClient) {
   return {
     async getReview(eventId: string): Promise<Review> {

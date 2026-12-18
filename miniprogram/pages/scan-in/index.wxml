@@ -1,6 +1,24 @@
 <view class="page">
-  <view class="title">现场签到</view>
-  <view class="hint">扫描现场展示的二维码完成签到</view>
-  <button class="btn primary" bindtap="scan">扫码签到</button>
-  <view wx:if="{{msg}}" class="msg">{{msg}}</view>
+  <view class="card intro-card">
+    <view class="intro-title">现场签到</view>
+    <view class="muted">扫描现场展示的二维码完成签到</view>
+  </view>
+
+  <button
+    class="btn btn-primary btn-scan {{scanning ? 'is-disabled' : ''}}"
+    disabled="{{scanning}}"
+    bindtap="scan"
+  >{{scanning ? '扫码中…' : '扫码签到'}}</button>
+
+  <view wx:if="{{!loggedIn}}" class="card login-guide">
+    <view class="muted">请先登录后再扫码签到</view>
+    <button class="btn btn-secondary guide-btn" bindtap="goLogin">去登录</button>
+  </view>
+
+  <view wx:if="{{result}}" class="result-card result-card--{{result.kind}}">
+    <text wx:if="{{result.kind === 'success'}}" class="result-icon">✓</text>
+    <text wx:elif="{{result.kind === 'error'}}" class="result-icon">!</text>
+    <text wx:else class="result-icon">i</text>
+    <text class="result-text">{{result.text}}</text>
+  </view>
 </view>

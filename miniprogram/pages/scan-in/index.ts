@@ -1,33 +1,58 @@
-import { tokenStore } from '../../core/runtime';
+import { apiClient, tokenStore } from '../../core/runtime';
 import { createTicketService } from '../../core/tickets';
-import { apiClient } from '../../core/runtime';
 import { ApiError } from '../../core/api';
 import { messageForError } from '../../core/auth';
 
 const tickets = createTicketService(apiClient);
 
+interface ScanResult {
+  kind: 'success' | 'error' | 'info';
+  text: string;
+}
+
 Page({
-  data: { eventId: '', msg: '' },
-  onLoad(query: { id: string }) { this.setData({ eventId: query.id }); },
+  data: {
+    eventId: '',
+    loggedIn: false,
+    scanning: false,
+    result: null as ScanResult | null,
+  },
+  onLoad(query: { id?: string }) {
+    this.setData({ eventId: query.id || '', loggedIn: tokenStore.isLoggedIn() });
+  },
+  onShow() {
+    this.setData({ loggedIn: tokenStore.isLoggedIn() });
+  },
+  goLogin() {
+    wx.navigateTo({ url: `/pages/register/index?id=${this.data.eventId}` });
+  },
   scan() {
+    if (this.data.scanning) return;
     if (!tokenStore.isLoggedIn()) {
-      this.setData({ msg: '请先登录再签到' });
-      wx.showToast({ title: '请先登录', icon: 'none' });
+      this.setData({ loggedIn: false, result: { kind: 'info', text: '请先登录后再扫码签到' } });
       return;
     }
+    this.setData({ scanning: true, result: null });
     wx.scanCode({
       success: async (res: { result: string }) => {
         try {
-          await tickets.scanIn(this.data.eventId, res.result);
-          this.setData({ msg: '签到成功' });
+          await tickets.scanIn(this.data.eventId, res.result.trim());
+          this.setData({ scanning: false, result: { kind: 'success', text: '签到成功' } });
           wx.showToast({ title: '签到成功' });
         } catch (e) {
-          const code = e instanceof ApiError ? e.code : 'SCAN_FAILED';
-          this.setData({ msg: messageForError(code) });
-          wx.showToast({ title: messageForError(code), icon: 'none' });
+          const text = e instanceof ApiError ? messageForError(e.code) : '扫码签到失败，请重试';
+          this.setData({ scanning: false, result: { kind: 'error', text } });
+          wx.showToast({ title: text, icon: 'none' });
         }
       },
-      fail: () => wx.showToast({ title: '扫码取消', icon: 'none' }),
+      fail: (err: { errMsg?: string }) => {
+        if ((err?.errMsg || '').includes('cancel')) {
+          this.setData({ scanning: false });
+          wx.showToast({ title: '已取消扫码', icon: 'none' });
+        } else {
+          this.setData({ scanning: false, result: { kind: 'error', text: '扫码失败，请重试' } });
+        }
+      },
     });
   },
 });

@@ -388,6 +388,23 @@ button {
   background: var(--surface-soft);
 }
 
+.file-input {
+  padding: 6px 10px;
+}
+
+.file-input::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: #A93218;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .field-check {
   display: flex;
   align-items: flex-start;

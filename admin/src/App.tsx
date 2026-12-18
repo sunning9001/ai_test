@@ -17,6 +17,14 @@ const routes: Record<string, React.ComponentType<{ id?: string }>> = {
   scan: Scan,
 };
 
+const navItems = [
+  { key: 'events', label: '活动', href: '#/events' },
+  { key: 'registrations', label: '报名名单', href: '#/registrations' },
+  { key: 'checkins', label: '打卡', href: '#/checkins' },
+  { key: 'reviews', label: '回顾', href: '#/reviews' },
+  { key: 'scan', label: '验票', href: '#/scan' },
+];
+
 export default function App() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
@@ -36,21 +44,39 @@ export default function App() {
   if (page === 'login' || page === '') return <Login />;
 
   const Component = routes[page] || Events;
-  const nav = (
-    <nav className="nav">
-      <a href="#/events">活动</a>
-      <a href="#/registrations">报名名单</a>
-      <a href="#/checkins">打卡</a>
-      <a href="#/reviews">回顾</a>
-      <a href="#/scan">验票</a>
-      <button onClick={() => { tokenStore.clear(); window.location.hash = '#/login'; }}>退出</button>
-    </nav>
-  );
+  const isScan = page === 'scan';
+  const activeKey = page === 'event-form' ? 'events' : page;
+  const logout = () => {
+    tokenStore.clear();
+    window.location.hash = '#/login';
+  };
 
   return (
-    <div>
-      {nav}
-      <main className="main">
+    <div className={isScan ? 'app app--scan' : 'app'}>
+      <nav className="nav" aria-label="主导航">
+        <div className="nav-inner">
+          <div className="nav-brand">
+            <span className="brand-mark" aria-hidden="true" />
+            读书会管理
+          </div>
+          <div className="nav-links">
+            {navItems.map((item) => (
+              <a
+                key={item.key}
+                href={item.href}
+                className={activeKey === item.key ? 'active' : undefined}
+                aria-current={activeKey === item.key ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+          <button type="button" className="btn btn-ghost nav-logout" onClick={logout}>
+            退出
+          </button>
+        </div>
+      </nav>
+      <main className={isScan ? 'scan-main' : 'main'}>
         <Component id={params.get('id') || undefined} />
       </main>
     </div>

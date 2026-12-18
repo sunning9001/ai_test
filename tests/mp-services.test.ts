@@ -176,3 +176,17 @@ describe('uploadImage (I8)', () => {
     expect(uploadFn).toHaveBeenCalledWith('/api/upload/member', 'local-temp-path');
   });
 });
+
+describe('resolveAssetUrl (relative upload urls)', () => {
+  it('把 /uploads 相对路径解析到后端 baseUrl', () => {
+    const { resolveAssetUrl } = require('../miniprogram/core/assets');
+    expect(resolveAssetUrl('/uploads/a.png', 'http://localhost:3000')).toBe('http://localhost:3000/uploads/a.png');
+    expect(resolveAssetUrl('/uploads/a.png', 'http://api.test/')).toBe('http://api.test/uploads/a.png');
+    expect(resolveAssetUrl('uploads/a.png', 'http://api.test')).toBe('http://api.test/uploads/a.png');
+  });
+  it('已是绝对地址或空值保持不变', () => {
+    const { resolveAssetUrl } = require('../miniprogram/core/assets');
+    expect(resolveAssetUrl('https://cdn.example.com/a.png', 'http://localhost:3000')).toBe('https://cdn.example.com/a.png');
+    expect(resolveAssetUrl('', 'http://localhost:3000')).toBe('');
+  });
+});

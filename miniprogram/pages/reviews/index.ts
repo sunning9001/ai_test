@@ -1,5 +1,6 @@
 import { apiClient } from '../../core/runtime';
 import { createReviewService, Review } from '../../core/reviews';
+import { resolveAssetUrl } from '../../core/assets';
 
 const reviews = createReviewService(apiClient);
 
@@ -8,7 +9,13 @@ Page({
   async onLoad(query: { id: string }) {
     try {
       const review = await reviews.getReview(query.id);
-      this.setData({ review });
+      this.setData({
+        review: {
+          ...review,
+          photos: (review.photos || []).map((u) => resolveAssetUrl(u)),
+          pptFiles: (review.pptFiles || []).map((u) => resolveAssetUrl(u)),
+        },
+      });
     } catch {
       wx.showToast({ title: '加载失败', icon: 'none' });
     }

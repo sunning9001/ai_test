@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { reviewService } from '../services';
 import { AdminApiError } from '../../core/api';
 import { adminMessageForError } from '../../core/auth';
+import { config } from '../../core/config';
+import { resolveAdminAssetUrl } from '../../core/assets';
 
 export default function Reviews({ id }: { id?: string }) {
   const [eventId, setEventId] = useState(id || '');
@@ -56,9 +58,9 @@ export default function Reviews({ id }: { id?: string }) {
       <button type="button" onClick={() => void load(eventId)}>加载已有回顾</button>
       <label>流程文字<textarea value={processText} onChange={(e) => setProcessText(e.target.value)} /></label>
       <label>上传照片<input type="file" accept="image/*" multiple onChange={(e) => onFiles(e.target.files, 'photo')} /></label>
-      <div>{photos.map((u) => <img key={u} src={u} alt="照片" className="thumb" />)}</div>
+      <div>{photos.map((u) => <img key={u} src={resolveAdminAssetUrl(u, config.apiBaseUrl)} alt="照片" className="thumb" />)}</div>
       <label>上传 PPT<input type="file" accept=".ppt,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple onChange={(e) => onFiles(e.target.files, 'ppt')} /></label>
-      <div>{pptFiles.map((u) => <a key={u} href={u}>{u.split('/').pop()}</a>)}</div>
+      <div>{pptFiles.map((u) => <a key={u} href={resolveAdminAssetUrl(u, config.apiBaseUrl)} target="_blank" rel="noreferrer">{u.split('/').pop()}</a>)}</div>
       <button onClick={save}>保存回顾</button>
       {msg && <p>{msg}</p>}
     </div>

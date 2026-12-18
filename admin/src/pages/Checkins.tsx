@@ -3,6 +3,8 @@ import { checkinService } from '../services';
 import { Checkin } from '../../core/checkins';
 import { AdminApiError } from '../../core/api';
 import { adminMessageForError } from '../../core/auth';
+import { config } from '../../core/config';
+import { resolveAdminAssetUrl } from '../../core/assets';
 
 export default function Checkins({ id }: { id?: string }) {
   const [eventId, setEventId] = useState(id || '');
@@ -28,7 +30,7 @@ export default function Checkins({ id }: { id?: string }) {
           <div className="card" key={c.id}>
             <strong>第 {c.day} 天</strong>
             <p>{c.content}</p>
-            {(() => { try { const imgs = JSON.parse(c.images) as string[]; return imgs.map((u) => <img key={u} src={u} alt="打卡图片" />); } catch { return null; } })()}
+            {(() => { try { const imgs = JSON.parse(c.images) as string[]; return imgs.map((u) => <img key={u} src={resolveAdminAssetUrl(u, config.apiBaseUrl)} alt="打卡图片" />); } catch { return null; } })()}
           </div>
         ))}
       </div>

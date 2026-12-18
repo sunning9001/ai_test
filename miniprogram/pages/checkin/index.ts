@@ -4,9 +4,19 @@ import { ApiError } from '../../core/api';
 import { messageForError } from '../../core/auth';
 import { uploadImage } from '../../core/runtime';
 import { createEventService, Event } from '../../core/events';
+import { resolveAssetUrl } from '../../core/assets';
 
 const checkins = createCheckinService(apiClient);
 const events = createEventService(apiClient);
+
+function parseFeedImages(raw?: string): string[] {
+  if (!raw) return [];
+  try {
+    return (JSON.parse(raw) as string[]).map((u) => resolveAssetUrl(u));
+  } catch {
+    return [];
+  }
+}
 
 Page({
   data: {
@@ -25,7 +35,7 @@ Page({
       const feed = await checkins.listEventCheckins(query.id);
       const parsed = (feed as Array<{ images?: string }>).map((c) => ({
         ...c,
-        images: c.images ? (() => { try { return JSON.parse(c.images); } catch { return []; } })() : [],
+        images: parseFeedImages(c.images),
       }));
       this.setData({ feed: parsed as unknown[] });
     } catch {
@@ -61,7 +71,7 @@ Page({
       const feed = await checkins.listEventCheckins(event.id);
       const parsed = (feed as Array<{ images?: string }>).map((c) => ({
         ...c,
-        images: c.images ? (() => { try { return JSON.parse(c.images); } catch { return []; } })() : [],
+        images: parseFeedImages(c.images),
       }));
       this.setData({ feed: parsed as unknown[], err: '', images: [] });
     } catch (e) {

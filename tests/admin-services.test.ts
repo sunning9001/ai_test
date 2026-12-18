@@ -136,3 +136,13 @@ describe('event window validation (I6)', () => {
     })).toBe('VALIDATION');
   });
 });
+
+describe('admin asset url resolution', () => {
+  it('resolveAdminAssetUrl 把相对上传路径拼到后端地址', () => {
+    const { resolveAdminAssetUrl } = require('../admin/core/assets');
+    expect(resolveAdminAssetUrl('/uploads/a.png', 'http://localhost:3000')).toBe('http://localhost:3000/uploads/a.png');
+    expect(resolveAdminAssetUrl('/uploads/a.png', 'http://api.test/')).toBe('http://api.test/uploads/a.png');
+    expect(resolveAdminAssetUrl('https://cdn.test/a.png', 'http://localhost:3000')).toBe('https://cdn.test/a.png');
+    expect(resolveAdminAssetUrl('', 'http://localhost:3000')).toBe('');
+  });
+});

@@ -35,6 +35,13 @@ const ERROR_MESSAGES: Record<string, string> = {
   CHECKIN_CLOSED: '打卡已结束',
   CHECKIN_NOT_OPEN: '打卡尚未开始',
   UNAUTHORIZED: '登录已过期,请重新登录',
+  ALREADY_CHECKED_IN: '这一天已打卡过了',
+  WECHAT_LOGIN_FAILED: '登录失败,请重试',
+  CONTENT_REQUIRED: '请填写读后感文字',
+  IMAGE_REQUIRED: '请上传至少一张图片',
+  TOO_MANY_IMAGES: '图片数量超过上限',
+  UPLOAD_ERROR: '图片上传失败,请重试',
+  INVALID_DAY: '打卡天数无效',
 };
 
 export function messageForError(code: string): string {

@@ -1,20 +1,151 @@
 <view class="page">
-  <view class="title">14 天打卡</view>
-  <view wx:if="{{canSubmit}}" class="form">
-    <picker bindchange="onDay" value="{{day - 1}}" range="{{days}}">
-      <view class="picker">第 {{day}} 天 ▼</view>
-    </picker>
-    <textarea bindinput="onContent" placeholder="写下今天的读后感" class="ta" />
-    <button bindtap="chooseImages" class="btn">选择图片</button>
-    <view class="hint">已选 {{images.length}} 张</view>
-    <button bindtap="submit" class="btn primary">提交打卡</button>
-    <view wx:if="{{err}}" class="err">{{err}}</view>
+  <block wx:if="{{loading}}">
+    <view class="skeleton-card">
+      <view class="skeleton sk-title"></view>
+      <view class="skeleton sk-line"></view>
+      <view class="skeleton sk-short"></view>
+    </view>
+    <view class="skeleton-card">
+      <view class="skeleton sk-title"></view>
+      <view class="skeleton sk-line"></view>
+    </view>
+  </block>
+
+  <view wx:elif="{{error}}" class="card empty-state">
+    <view class="empty-badge">读</view>
+    <view class="empty-title">打卡页加载失败，请重试</view>
+    <view class="empty-desc">检查网络后再试一次</view>
+    <button class="btn btn-secondary empty-action" bindtap="retry">重试</button>
   </view>
-  <view wx:else class="hint">打卡窗口未开放或已结束,仅可查看</view>
-  <view class="feed-title">本期打卡动态</view>
-  <view wx:for="{{feed}}" wx:key="id" class="card">
-    <view class="feed-day">第 {{item.day}} 天</view>
-    <view class="feed-content">{{item.content}}</view>
-    <view wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="feed-img"><image src="{{img}}" mode="widthFix" /></view>
-  </view>
+
+  <block wx:else>
+    <view wx:if="{{state === 'logged_out'}}" class="card empty-state">
+      <view class="empty-badge">读</view>
+      <view class="empty-title">登录后参与每日打卡</view>
+      <view class="empty-desc">登录并报名本期活动后，即可提交读后感</view>
+      <button class="btn btn-primary empty-action" bindtap="goLogin">去登录</button>
+    </view>
+
+    <view wx:elif="{{state === 'not_registered'}}" class="card empty-state">
+      <view class="empty-badge">读</view>
+      <view class="empty-title">报名后即可参与打卡</view>
+      <view class="empty-desc">先完成本期活动报名，再来写下今天的读后感</view>
+      <button class="btn btn-primary empty-action" bindtap="goRegister">去报名</button>
+    </view>
+
+    <block wx:elif="{{state === 'ok'}}">
+      <view class="card summary-card">
+        <view class="summary-top">
+          <view class="summary-title">{{event.title}}</view>
+          <view class="tag tag-{{status.tone}}">{{status.label}}</view>
+        </view>
+        <view class="summary-meta">共读 {{rangeText}}</view>
+        <view class="summary-meta">{{ruleSummary}}</view>
+      </view>
+
+      <view class="progress-head">
+        <view class="progress-title">共读进度</view>
+        <view class="progress-count">已打卡 {{checkedDays.length}}/{{event.checkinDays}}</view>
+      </view>
+
+      <view class="card day-card">
+        <view class="day-grid">
+          <view
+            wx:for="{{cells}}"
+            wx:key="day"
+            class="day-cell {{item.checked ? 'is-checked' : ''}} {{item.selected ? 'is-selected' : ''}} {{!item.selectable ? 'is-disabled' : ''}}"
+            role="button"
+            aria-label="第 {{item.day}} 天{{item.checked ? '已打卡' : ''}}"
+            data-day="{{item.day}}"
+            bindtap="selectDay"
+          >
+            <text>{{item.day}}</text>
+            <text wx:if="{{item.checked}}" class="day-check">✓</text>
+          </view>
+        </view>
+        <view class="legend">
+          <view class="legend-item"><view class="legend-dot dot-checked"></view>已打卡</view>
+          <view class="legend-item"><view class="legend-dot dot-selected"></view>当前选中</view>
+          <view class="legend-item"><view class="legend-dot dot-available"></view>可补卡</view>
+          <view class="legend-item"><view class="legend-dot dot-disabled"></view>不可选</view>
+        </view>
+      </view>
+
+      <view wx:if="{{windowHint}}" class="banner banner-info">{{windowHint}}</view>
+
+      <view wx:if="{{canSubmit}}" class="card write-card">
+        <view class="write-head">
+          <view class="section-title">第 {{day}} 天{{dayChecked ? '已打卡' : ''}}</view>
+          <view class="muted">{{dayChecked ? '下方可查看本期动态' : '记录今天的阅读感受'}}</view>
+        </view>
+
+        <block wx:if="{{dayChecked}}">
+          <view class="banner banner-success">这一天已经完成打卡，可查看下方动态，或选择其他天数继续打卡。</view>
+        </block>
+
+        <block wx:else>
+          <textarea
+            class="textarea write-textarea"
+            value="{{content}}"
+            placeholder="写下今天的读后感"
+            placeholder-class="placeholder-text"
+            maxlength="-1"
+            bindinput="onContent"
+          />
+          <view class="image-head">
+            <text class="field-label image-label">打卡图片（{{images.length}}/{{maxImages}}）</text>
+            <button
+              wx:if="{{images.length < maxImages}}"
+              class="btn btn-secondary add-image-btn"
+              disabled="{{submitting}}"
+              bindtap="chooseImages"
+            >+ 添加图片</button>
+            <text wx:else class="muted">已达图片上限</text>
+          </view>
+          <view wx:if="{{images.length}}" class="selected-grid">
+            <view wx:for="{{images}}" wx:key="*this" class="selected-item">
+              <image src="{{item}}" mode="aspectFill" class="selected-img" />
+              <view class="thumb-remove" catchtap="removeImage" data-index="{{index}}">×</view>
+            </view>
+          </view>
+          <view wx:if="{{err}}" class="error-text form-err">{{err}}</view>
+          <button
+            class="btn btn-primary submit-btn {{submitting ? 'is-disabled' : ''}}"
+            disabled="{{submitting}}"
+            bindtap="submit"
+          >{{submitting ? '提交中…' : '提交打卡'}}</button>
+        </block>
+      </view>
+
+      <view class="feed-section">
+        <view class="section-title feed-title">本期书友动态</view>
+        <view wx:if="{{feed.length === 0}}" class="card empty-state">
+          <view class="empty-badge">读</view>
+          <view class="empty-title">还没有书友打卡</view>
+          <view class="empty-desc">来写第一篇吧</view>
+        </view>
+        <view wx:else class="feed-list">
+          <view wx:for="{{feed}}" wx:key="index" wx:for-index="fi" class="card feed-card">
+            <view class="feed-head">
+              <view class="tag tag-mint">第 {{item.day}} 天</view>
+            </view>
+            <view wx:if="{{item.content}}" class="feed-content">{{item.content}}</view>
+            <view wx:if="{{item.images.length}}" class="feed-images">
+              <view wx:for="{{item.images}}" wx:for-item="img" wx:for-index="ii" wx:key="src" class="feed-img">
+                <image
+                  wx:if="{{!img.failed}}"
+                  src="{{img.src}}"
+                  mode="aspectFill"
+                  binderror="onFeedImageError"
+                  data-fi="{{fi}}"
+                  data-ii="{{ii}}"
+                />
+                <view wx:else class="thumb-failed feed-failed">图片加载失败</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
 </view>

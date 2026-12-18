@@ -40,3 +40,10 @@ it('messageForError 把 API code 映射为可读文案(C5/I9)', () => {
   expect(messageForError('UNAUTHORIZED')).toMatch(/登录/);
   expect(messageForError('SOMETHING')).toContain('SOMETHING');
 });
+
+it('messageForError 覆盖打卡/上传/登录错误码', () => {
+  expect(messageForError('ALREADY_CHECKED_IN')).toMatch(/已打卡/);
+  expect(messageForError('WECHAT_LOGIN_FAILED')).toMatch(/登录失败/);
+  expect(messageForError('CONTENT_REQUIRED')).toMatch(/读后感/);
+  expect(messageForError('UPLOAD_ERROR')).toMatch(/上传/);
+});

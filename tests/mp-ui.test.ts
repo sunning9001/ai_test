@@ -6,6 +6,14 @@ import {
   formatDateBlock,
   fileNameFromUrl,
 } from '../miniprogram/core/format';
+import { createApiClient, Requester } from '../miniprogram/core/api';
+import {
+  loadCheckinPageData,
+  parseFeed,
+  buildDayCells,
+  initialDay,
+  remainingImageSlots,
+} from '../miniprogram/core/checkin';
 
 describe('getEventStatus', () => {
   const base = {
@@ -33,5 +41,75 @@ describe('format helpers', () => {
     expect(fileNameFromUrl('/uploads/ppt/demo.pptx')).toBe('demo.pptx');
     expect(fileNameFromUrl('https://cdn.test/a/b/c.png?x=1')).toBe('c.png');
     expect(fileNameFromUrl('')).toBe('');
+  });
+});
+
+function clientWith(log: string[], routes: Record<string, unknown>) {
+  const request: Requester = async (method, url) => {
+    const pathname = new URL(url).pathname;
+    log.push(`${method} ${pathname}`);
+    return { status: 200, data: routes[pathname] ?? [] };
+  };
+  return createApiClient({ baseUrl: 'http://api', getToken: () => 't', request });
+}
+
+describe('checkin page data', () => {
+  it('未登录零请求；未报名只请求我的报名且不请求动态流', async () => {
+    const log: string[] = [];
+    const client = clientWith(log, { '/api/me/registrations': [{ id: 'r-other', eventId: 'e-other' }] });
+    await expect(loadCheckinPageData(client, 'e1', false)).resolves.toEqual({
+      state: 'logged_out', checkedDays: [], feed: [],
+    });
+    expect(log).toEqual([]);
+
+    log.length = 0;
+    await expect(loadCheckinPageData(client, 'e1', true)).resolves.toEqual({
+      state: 'not_registered', checkedDays: [], feed: [],
+    });
+    expect(log).toEqual(['GET /api/me/registrations']);
+  });
+
+  it('已报名时读取本人打卡与动态流并解析图片', async () => {
+    const log: string[] = [];
+    const client = clientWith(log, {
+      '/api/me/registrations': [{ id: 'r1', eventId: 'e1' }],
+      '/api/registrations/r1/checkins': [{ id: 'c0', day: 2, content: 'ok', images: '[]' }],
+      '/api/events/e1/checkins': [{ id: 'c1', day: 2, content: '读后感', images: '["/uploads/a.png"]' }],
+    });
+    const data = await loadCheckinPageData(client, 'e1', true);
+    expect(data.state).toBe('ok');
+    expect(data.registrationId).toBe('r1');
+    expect(data.checkedDays).toEqual([2]);
+    expect(data.feed).toEqual([
+      { id: 'c1', day: 2, content: '读后感', images: [expect.stringContaining('/uploads/a.png')] },
+    ]);
+    expect(log).toEqual([
+      'GET /api/me/registrations',
+      'GET /api/registrations/r1/checkins',
+      'GET /api/events/e1/checkins',
+    ]);
+  });
+
+  it('parseFeed 容错非法 JSON/空值并解析相对路径', () => {
+    expect(parseFeed(null)).toEqual([]);
+    expect(parseFeed([{ id: 'c1', day: 3, content: 'hi', images: 'not-json' }], 'http://api')).toEqual([
+      { id: 'c1', day: 3, content: 'hi', images: [] },
+    ]);
+    expect(
+      parseFeed([{ day: 2, content: 'x', images: '["/uploads/a.png","https://cdn.test/b.png"]' }], 'http://api')[0].images,
+    ).toEqual(['http://api/uploads/a.png', 'https://cdn.test/b.png']);
+  });
+
+  it('14 天格子/初始日/剩余图片槽位', () => {
+    expect(buildDayCells(3, [2], 2, true)).toEqual([
+      { day: 1, checked: false, selected: false, selectable: true },
+      { day: 2, checked: true, selected: true, selectable: true },
+      { day: 3, checked: false, selected: false, selectable: true },
+    ]);
+    expect(buildDayCells(2, [], 1, false).every((c) => !c.selectable)).toBe(true);
+    expect(initialDay(3, [1, 3])).toBe(2);
+    expect(initialDay(3, [1, 2, 3])).toBe(1);
+    expect(remainingImageSlots(3, 1)).toBe(2);
+    expect(remainingImageSlots(3, 5)).toBe(0);
   });
 });

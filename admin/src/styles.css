@@ -980,6 +980,10 @@ tbody tr:hover {
   text-align: center;
 }
 
+.scan-manual {
+  margin-top: 16px;
+}
+
 .scan-btn {
   display: inline-flex;
   align-items: center;

@@ -40,7 +40,7 @@ export default function Registrations({ id }: { id?: string }) {
         </div>
       </div>
 
-      <div className="card filter-card">
+      <div className="toolbar">
         <form
           className="filter-form"
           onSubmit={(e) => {
@@ -99,10 +99,10 @@ export default function Registrations({ id }: { id?: string }) {
             <table>
               <thead>
                 <tr>
-                  <th>姓名</th>
-                  <th>手机号</th>
-                  <th>签到状态</th>
-                  <th>签到时间</th>
+                  <th scope="col">姓名</th>
+                  <th scope="col">手机号</th>
+                  <th scope="col">签到状态</th>
+                  <th scope="col">签到时间</th>
                 </tr>
               </thead>
               <tbody>

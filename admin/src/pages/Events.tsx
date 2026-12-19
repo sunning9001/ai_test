@@ -68,12 +68,12 @@ export default function Events() {
             <table>
               <thead>
                 <tr>
-                  <th>标题</th>
-                  <th>地点</th>
-                  <th>共读时间</th>
-                  <th>打卡天数</th>
-                  <th>状态</th>
-                  <th>操作</th>
+                  <th scope="col">标题</th>
+                  <th scope="col">地点</th>
+                  <th scope="col">共读时间</th>
+                  <th scope="col">打卡天数</th>
+                  <th scope="col">状态</th>
+                  <th scope="col">操作</th>
                 </tr>
               </thead>
               <tbody>

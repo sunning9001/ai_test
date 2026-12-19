@@ -42,7 +42,7 @@ export default function Checkins({ id }: { id?: string }) {
         </div>
       </div>
 
-      <div className="card filter-card">
+      <div className="toolbar">
         <form
           className="filter-form"
           onSubmit={(e) => {

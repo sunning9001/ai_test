@@ -224,7 +224,7 @@ button {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .page-sub {
@@ -237,30 +237,35 @@ button {
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: var(--radius-card);
+  padding: 20px;
   margin-bottom: 16px;
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--shadow-card);
 }
 
 .card:last-child {
   margin-bottom: 0;
 }
 
-.filter-card {
-  padding: 20px;
+.toolbar {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-.filter-form {
+.toolbar .filter-form {
   display: flex;
   align-items: flex-end;
   gap: 12px;
   flex-wrap: wrap;
 }
 
-.filter-form .field {
+.toolbar .field {
   flex: 1;
-  min-width: 220px;
+  min-width: min(240px, 100%);
   margin-bottom: 0;
 }
 
@@ -273,7 +278,7 @@ button {
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
@@ -336,8 +341,8 @@ button {
 .text-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 2px 8px;
+  min-height: 36px;
+  padding: 0 8px;
   border: none;
   border-radius: 8px;
   background: transparent;
@@ -476,9 +481,9 @@ button {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
-  padding: 12px 16px;
-  border-left: 4px solid transparent;
-  border-radius: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid transparent;
+  border-radius: 10px;
   font-size: 14px;
 }
 
@@ -505,8 +510,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 24px;
-  padding: 0 10px;
+  min-height: 22px;
+  padding: 0 8px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
@@ -536,30 +541,30 @@ button {
 
 /* Empty & loading states */
 .empty-state {
-  padding: 40px 24px;
+  padding: 32px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   text-align: center;
   margin-bottom: 16px;
 }
 
 .empty-badge {
-  width: 56px;
-  height: 56px;
-  line-height: 56px;
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
   margin: 0 auto 14px;
   border-radius: 50%;
   background: var(--primary-soft);
   color: #A93218;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
 }
 
 .empty-title {
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -603,7 +608,7 @@ button {
 }
 
 .skeleton-row {
-  padding: 16px;
+  padding: 10px 14px;
   border-top: 1px solid var(--line);
 }
 
@@ -625,8 +630,8 @@ button {
   margin-bottom: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -636,12 +641,12 @@ button {
 
 table {
   width: 100%;
-  min-width: 720px;
+  min-width: 760px;
   border-collapse: collapse;
 }
 
 th {
-  padding: 12px 16px;
+  padding: 10px 14px;
   background: var(--surface-soft);
   color: var(--ink-2);
   font-size: 12px;
@@ -651,11 +656,12 @@ th {
 }
 
 td {
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-top: 1px solid var(--line);
   color: var(--ink);
   font-size: 14px;
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
 }
 
 tbody tr:hover {
@@ -689,14 +695,31 @@ tbody tr:hover {
 .table-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
+  flex-wrap: nowrap;
   white-space: nowrap;
 }
 
 .table-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
   color: var(--primary-strong);
   font-size: 13px;
   font-weight: 600;
+}
+
+.table-actions a:hover {
+  background: var(--primary-soft);
+}
+
+@media (pointer: coarse) {
+  .text-btn,
+  .table-actions a {
+    min-height: 44px;
+  }
 }
 
 /* Checkins & thumbnails */
@@ -1240,7 +1263,19 @@ tbody tr:hover {
   }
 
   .card {
-    padding: 18px;
+    padding: 16px;
+  }
+
+  .toolbar {
+    padding: 12px;
+  }
+
+  .toolbar .field {
+    min-width: 100%;
+  }
+
+  .toolbar .filter-form .btn {
+    width: 100%;
   }
 
   .auth-card {

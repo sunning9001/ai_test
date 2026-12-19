@@ -82,13 +82,13 @@
 | `--line` | `#EADFD2` | 卡片/分割/侧栏描边 |
 | `--line-strong` | `#D8C8B8` | 输入框与次按钮边框 |
 | `--primary` | `#FF6B4A` | 主按钮底、强调块 |
-| `--primary-strong` | `#C93D21` | 链接、焦点环、当前导航文字 |
+| `--primary-strong` | `#C93D21` | 链接、焦点环（浅珊瑚底上的文字改用 `#A93218`，见下） |
 | `--primary-soft` | `#FFE8E1` | 当前导航底、选中/悬停浅底 |
 | `--lemon-soft` / `--mint-soft` / `--neutral-soft` / `--danger-soft` | 现有值 | 标签与 Banner 浅底 |
 | `--danger` | `#C62828` | 危险按钮底、错误文字 |
 | `--scan-*` | 现有值 | 验票页独立深色体系 |
 
-约束：主按钮 = `--primary` 底 + `--ink` 文字；白字仅用于 `--danger` 或 `--primary-strong` 底。不引入新的语义色；如需新增辅助色必须先通过 4.5:1 对比度计算。管理后台浅色界面的输入框占位符统一用 `--ink-2`（白底 5.89:1、纸底 5.59:1），不使用 `--ink-3`，确保所有文字达到 AA 4.5:1。`--ink-3` 仅保留给非文字的装饰/分隔标记（实现裁定，见 §14）。
+约束：主按钮 = `--primary` 底 + `--ink` 文字；白字仅用于 `--danger` 或 `--primary-strong` 底。不引入新的语义色；如需新增辅助色必须先通过 4.5:1 对比度计算。管理后台浅色界面的输入框占位符统一用 `--ink-2`（白底 5.89:1、纸底 5.59:1），不使用 `--ink-3`，确保所有文字达到 AA 4.5:1。`--ink-3` 仅保留给非文字的装饰/分隔标记（实现裁定，见 §14）。在 `--primary-soft`（#FFE8E1）浅底上的文字（当前导航项、文字操作/表格操作悬停、ghost 按钮悬停）统一使用现有强调色 `#A93218`（5.67:1，AA），不在该底色上直接使用 `--primary-strong`（4.29:1）。
 
 ### 6.2 字体与字阶
 
@@ -143,7 +143,7 @@
 - 侧栏 `.sidebar`：宽 216px，白底，右描边 1px `--line`，`position: sticky; top: 0; height: 100vh;` 内部纵向 flex。
   - 品牌区：高 64px，左内边距 20px；珊瑚小方块 16×16px（`brand-mark`，圆角 4px）+ 「读书会管理」16px 700。
   - 导航区：`<nav aria-label="主导航">`，菜单项垂直排列，间距 4px，左右内边距 12px。
-    - 菜单项：高 40px、圆角 10px、左内边距 12px、图标位可省略（无图标库；如需视觉锚点只用小色块或序号，不默认添加）。文字 14px 600，默认 `--ink-2`；悬停底 `--surface-soft` + `--ink`；当前项底 `--primary-soft`、文字 `--primary-strong`、左侧 3px 珊瑚竖条（`::before`），并带 `aria-current="page"`。
+    - 菜单项：高 40px、圆角 10px、左内边距 12px、图标位可省略（无图标库；如需视觉锚点只用小色块或序号，不默认添加）。文字 14px 600，默认 `--ink-2`；悬停底 `--surface-soft` + `--ink`；当前项底 `--primary-soft`、文字 `#A93218`、左侧 3px 珊瑚竖条（`::before`），并带 `aria-current="page"`。
     - 顺序保持：活动 / 报名名单 / 打卡 / 回顾 / 验票；`event-form` 高亮「活动」。
   - 底部：`.sidebar-foot` 用 `margin-top: auto` 贴底，内边距 12px；「退出」为幽灵按钮，左对齐、高 40px、宽度 100%。
 - 主区 `.main`：`flex: 1; min-width: 0; padding: 28px 32px 48px;`；内部 `.main-inner` 宽 100%、`max-width: 1240px; margin: 0 auto;`。
@@ -153,7 +153,7 @@
 
 - `.sidebar` 变成顶部 `.topbar`（同一 DOM 通过 CSS 重构；`App.tsx` 可保留相同类名以降低 JSX 改动）：
   - 第一行：品牌 + 退出按钮（高 52px，左右内边距 16px，白底，底部 1px 描边）。
-  - 第二行：导航横向排列，`overflow-x: auto`、隐藏滚动条、高 48px；每个链接高 40px、圆角 8px、内边距 0 10px；当前项用 `--primary-soft` 底 + `--primary-strong` 文字，或底部 2px 珊瑚下划线（二选一，全站统一；本规格采用浅底胶囊 + 加粗）。
+  - 第二行：导航横向排列，`overflow-x: auto`、隐藏滚动条、高 48px；每个链接高 40px、圆角 8px、内边距 0 10px；当前项用 `--primary-soft` 底 + `#A93218` 文字，或底部 2px 珊瑚下划线（二选一，全站统一；本规格采用浅底胶囊 + 加粗）。
   - 顶部栏 `position: sticky; top: 0; z-index: 20; background: var(--surface);`，两行合计高 100px；`html { scroll-padding-top: 108px; }` 防止锚点/焦点被遮挡。
 - 主区内边距 24px（≤767px 为 16px）；内容仍居中、最大宽不限但不超过视口。
 
@@ -167,9 +167,9 @@
 ### 8.1 按钮（`.btn`）
 
 - 默认高 40px、圆角 10px、内边距 0 16px、字号 14px 600、`display: inline-flex` 居中、`white-space: nowrap`、`gap: 6px`。
-- 变体：`.btn-primary`（`--primary` 底 + `--ink` 字）、`.btn-secondary`（白底 + `--line-strong` 描边 + `--ink`）、`.btn-ghost`（透明底 + `--primary-strong` 字，悬停 `--primary-soft`）、`.btn-danger`（`--danger` 底 + 白字）。
+- 变体：`.btn-primary`（`--primary` 底 + `--ink` 字）、`.btn-secondary`（白底 + `--line-strong` 描边 + `--ink`）、`.btn-ghost`（透明底 + `--primary-strong` 字，悬停 `--primary-soft` 底 + `#A93218` 字）、`.btn-danger`（`--danger` 底 + 白字）。
 - 悬停/按下/禁用/加载中沿用现有语义：「处理中…」「保存中…」「登录中…」等文案不变。
-- 表格/列表内文字操作 `.text-btn` / `.table-actions a`：最小高 36px、圆角 8px、内边距 0 8px；在 `@media (pointer: coarse)` 下最小高 44px。
+- 表格/列表内文字操作 `.text-btn` / `.table-actions a`：最小高 36px、圆角 8px、内边距 0 8px；在 `@media (pointer: coarse)` 下最小高 44px；悬停浅底 `--primary-soft` 时文字使用 `#A93218`。
 
 ### 8.2 页面头（`.page-head`）
 
@@ -360,13 +360,14 @@
 
 ### Builder check 后补充的实现裁定
 
-以下 5 项为独立审查提出后由规格作者直接裁定，不留给用户决策，实现时按此执行：
+以下 6 项为独立审查提出后由规格作者直接裁定，不留给用户决策，实现时按此执行：
 
 1. **跳过链接不改变 hash**：`href="#main-content"` 的链接必须 `onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }}`，直接聚焦 `<main id="main-content" tabIndex={-1}>`；不修改 `window.location.hash`，不改动现有路由解析逻辑。
 2. **验收宽度不含 297px**：原反目标中的 297px 为笔误，统一以 §11 的 1440/1200/1024/768/390px 为验收宽度；打卡网格使用 `minmax(min(300px, 100%), 1fr)`，工具栏字段使用 `min(240px, 100%)`，避免窄容器撑破。
 3. **可点击高度分层执行**：主按钮、输入框、导航链接 ≥40px；表格/列表内联文字操作与缩略图移除按钮基线 36px（精确指针），`@media (pointer: coarse)` 下统一提升到 44px；验票页主操作 56px。顶部栏导航链接按 40px 实现，不使用 36px。
 4. **占位符改用 `--ink-2`**：管理后台浅色输入框/文本域 `::placeholder` 使用 `--ink-2`（白底 5.89:1、纸底 5.59:1），所有文字按 4.5:1 验收；`--ink-3` 不用于占位符或任何承载信息的文字（深色验票页沿用现有浅色占位符）。
 5. **不新增只读模式与可见 dirty 标记**：管理后台 7 个视图没有业务只读状态，只保留现有禁用/提交中样式；Reviews 的 `dirty` 只继续用于覆盖加载确认，不新增可见的「未保存」标记或文案。
+6. **浅珊瑚底文字对比度修正**：`--primary-strong`（`#C93D21`）在 `--primary-soft`（`#FFE8E1`）上仅 4.29:1；当前导航项、`.table-actions a:hover`、`.text-btn:hover`、`.btn-ghost:hover` 的文字统一使用既有强调色 `#A93218`（5.67:1，AA），焦点环仍用 `--primary-strong`（整分支审查 Important 修复）。
 
 ### 其他实现裁定
 

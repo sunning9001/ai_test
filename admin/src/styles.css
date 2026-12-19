@@ -178,7 +178,7 @@ button {
 
 .sidebar-nav a.active {
   background: var(--primary-soft);
-  color: var(--primary-strong);
+  color: #A93218;
 }
 
 .sidebar-nav a.active::before {
@@ -329,6 +329,7 @@ button {
 
 .btn-ghost:hover {
   background: var(--primary-soft);
+  color: #A93218;
 }
 
 .btn-danger {
@@ -352,6 +353,7 @@ button {
 
 .text-btn:hover {
   background: var(--primary-soft);
+  color: #A93218;
 }
 
 .text-btn.text-danger {
@@ -726,6 +728,7 @@ tbody tr:hover {
 
 .table-actions a:hover {
   background: var(--primary-soft);
+  color: #A93218;
 }
 
 @media (pointer: coarse) {

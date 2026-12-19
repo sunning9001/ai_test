@@ -26,7 +26,8 @@
   - 跳过链接使用 `preventDefault()` + `focus()` 到 `#main-content`，不修改 `location.hash`（hash 路由）；
   - 浅色输入占位符用 `--ink-2`（`--ink-3` 不承担文字/占位符）；
   - 触控高度分层：主按钮/输入/导航 ≥40px，表格/列表内联文字操作与 `.thumb-remove` 基线 36px、`@media (pointer: coarse)` 下 44px，验票页主操作 56px；
-  - 不新增只读模式或可见 dirty 标记（Reviews `dirty` 仅用于覆盖加载确认）。
+  - 不新增只读模式或可见 dirty 标记（Reviews `dirty` 仅用于覆盖加载确认）；
+  - 浅珊瑚底（`--primary-soft`）上的文字统一用既有 `#A93218`（5.67:1，AA）：当前导航项、表格操作/文字操作悬停、ghost 按钮悬停；不在该底色上使用 `--primary-strong`（4.29:1）。
 - 验证结果：
   - `npx jest --runInBand`：22 suites / 114 tests 通过（exit 0）；
   - `cd admin && npx tsc --noEmit && npm run build`：通过（Vite build 成功，仅有既有的 Vite CJS Node API deprecation warning）；
@@ -34,7 +35,8 @@
   - 断点附近：1200px 侧栏（216px、sticky、主区 `28px 32px 48px`）；1198px 折叠为顶部栏（`scroll-padding-top: 108px`，主区 `24px 24px 40px`）；600px/390px 主区内边距 16px、顶部导航 `overflow-x: auto`；
   - 交互态：表格 `scope="col"`、12px 圆角、760px 最小宽、5 个操作链接、操作高度 36px；表单两区块 ARIA 关联与编辑回显、校验错误 Banner（「共读起止日期与天数不一致,请检查」）；报名/打卡空态与工具栏、回顾加载保存禁用逻辑与照片缩略图/PPT 空态（「还没有资料」）；验票无 `BarcodeDetector` 降级提示、无活动 ID 时生成现场码禁用、带 ID 生成现场码成功显示二维码与有效至时间、手动无效报名码显示「报名码无效」且不暴露 token、返回管理跳转 `#/events`；退出清 token 回 `#/login`；
   - 跳过链接：`preventDefault` 生效、焦点到 `main#main-content`、hash 保持 `#/events`；1024px 下 `scrollIntoView` 将目标置于顶部栏下方（目标 top 108px > 顶部栏 bottom 101px）；各页可聚焦控件 `:focus-visible` 可见（浅色页 `--primary-strong`，验票深色页 `--primary` `rgb(255, 107, 74)`）；
-  - 键盘自动化限制：内置浏览器 `BrowserPressKey` 未能向页面投递 Tab 键（`activeElement` 未变化），完整逐键 Tab 走查未自动化；已通过遍历所有可聚焦控件、检查 `:focus-visible`/outline 计算值、跳过链接点击与 `scrollIntoView` 断言覆盖焦点可见性与遮挡检查。
+  - 键盘自动化限制：内置浏览器 `BrowserPressKey` 未能向页面投递 Tab 键（`activeElement` 未变化），完整逐键 Tab 走查未自动化；已通过遍历所有可聚焦控件、检查 `:focus-visible`/outline 计算值、跳过链接点击与 `scrollIntoView` 断言覆盖焦点可见性与遮挡检查；
+  - 整分支独立审查（fresh context）：0 Critical / 1 Important / 4 Minor；Important（当前导航项与表格操作悬停对比度 4.29:1）已改为 `#A93218` 并在浏览器复核 5.67:1（AA）；4 个 Minor 记录为 deferred（验票顶栏 40px 触摸高度、顶部导航焦点环裁切、两处 CSS 微瑕、规格文字口径漂移）。
 - 注意/偏差：
   - 计划 Task 3 断言 `#event-title` 的 `::placeholder` 颜色，但该输入框没有 `placeholder` 属性；改在有占位符的 `#event-description` 验证为 `rgb(111, 98, 88)`（`--ink-2`）；
   - 本地示例数据仅有 1 个活动、无打卡/PPT 数据：活动列表仅观察到「共读中」标签，三态由现有 `admin/core/event-status` 测试覆盖；打卡页验证为空态、回顾页有照片缩略图且无 `.ppt-list`（显示「还没有资料」）；

@@ -230,9 +230,12 @@ export default function Scan({ id }: { id?: string }) {
   return (
     <div className="scan-root">
       <div className="scan-wrap">
-        <div className="scan-mobile-head">
-          <span className="scan-mobile-title">现场验票</span>
-          <button type="button" className="scan-exit-btn" onClick={logout}>退出</button>
+        <div className="scan-topbar">
+          <span className="scan-topbar-title">现场验票</span>
+          <div className="scan-topbar-actions">
+            <a className="scan-topbar-link" href="#/events">返回管理</a>
+            <button type="button" className="scan-exit-btn" onClick={logout}>退出</button>
+          </div>
         </div>
 
         <header className="scan-head">

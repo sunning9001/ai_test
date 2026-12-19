@@ -937,7 +937,7 @@ tbody tr:hover {
 
 .scan-root {
   min-height: 100vh;
-  padding: 24px 16px 48px;
+  padding: 20px 16px 48px;
   background: var(--scan-bg);
   color: var(--scan-ink);
 }
@@ -948,29 +948,51 @@ tbody tr:hover {
   margin: 0 auto;
 }
 
-.scan-mobile-head {
+.scan-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  min-height: 48px;
+  margin-bottom: 20px;
 }
 
-.scan-mobile-title {
+.scan-topbar-title {
   color: var(--scan-ink);
   font-size: 16px;
   font-weight: 700;
 }
 
+.scan-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scan-topbar-link,
 .scan-exit-btn {
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 248, 240, 0.35);
   border-radius: 10px;
-  background: transparent;
-  color: var(--scan-ink);
   font-size: 13px;
   font-weight: 600;
+}
+
+.scan-topbar-link {
+  color: var(--scan-ink);
+  text-decoration: none;
+}
+
+.scan-topbar-link:hover {
+  background: rgba(255, 248, 240, 0.08);
+}
+
+.scan-exit-btn {
+  border: 1px solid rgba(255, 248, 240, 0.35);
+  background: transparent;
+  color: var(--scan-ink);
 }
 
 .scan-head {
@@ -991,9 +1013,9 @@ tbody tr:hover {
 
 .scan-card {
   margin-bottom: 16px;
-  padding: 20px;
+  padding: 18px;
   border: 1px solid rgba(255, 248, 240, 0.14);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--scan-surface);
   color: var(--scan-ink);
 }
@@ -1019,10 +1041,10 @@ tbody tr:hover {
 
 .scan-input {
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   padding: 10px 14px;
   border: 1px solid rgba(255, 248, 240, 0.35);
-  border-radius: 12px;
+  border-radius: 10px;
   background: #1C1714;
   color: var(--scan-ink);
   font-size: 16px;
@@ -1065,7 +1087,7 @@ tbody tr:hover {
   min-height: 56px;
   padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 16px;
   font-weight: 600;
   transition: background-color 150ms ease-out, opacity 150ms ease-out, transform 150ms ease-out;
@@ -1104,7 +1126,7 @@ tbody tr:hover {
   width: 100%;
   aspect-ratio: 1 / 1;
   margin-top: 12px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #000000;
   object-fit: cover;
 }
@@ -1147,7 +1169,7 @@ tbody tr:hover {
   justify-content: center;
   margin-top: 16px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #FFFFFF;
 }
 
@@ -1168,8 +1190,8 @@ tbody tr:hover {
   align-items: flex-start;
   gap: 10px;
   margin-top: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
@@ -1193,6 +1215,11 @@ tbody tr:hover {
 .result-card--info {
   background: var(--surface-soft);
   color: var(--ink);
+}
+
+.scan-root :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 @media (max-width: 1199px) {
@@ -1310,6 +1337,10 @@ tbody tr:hover {
   .scan-root {
     min-height: 100vh;
     padding: 16px 16px 40px;
+  }
+
+  .scan-card {
+    padding: 16px;
   }
 }
 

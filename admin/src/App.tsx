@@ -51,15 +51,29 @@ export default function App() {
     window.location.hash = '#/login';
   };
 
+  const focusMain = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    document.getElementById('main-content')?.focus();
+  };
+
+  if (isScan) {
+    return (
+      <main id="main-content" className="scan-main">
+        <Scan id={params.get('id') || undefined} />
+      </main>
+    );
+  }
+
   return (
-    <div className={isScan ? 'app app--scan' : 'app'}>
-      <nav className="nav" aria-label="主导航">
-        <div className="nav-inner">
-          <div className="nav-brand">
+    <>
+      <a className="skip-link" href="#main-content" onClick={focusMain}>跳到主要内容</a>
+      <div className="app-shell">
+        <aside className="sidebar">
+          <div className="sidebar-brand">
             <span className="brand-mark" aria-hidden="true" />
             读书会管理
           </div>
-          <div className="nav-links">
+          <nav className="sidebar-nav" aria-label="主导航">
             {navItems.map((item) => (
               <a
                 key={item.key}
@@ -70,15 +84,19 @@ export default function App() {
                 {item.label}
               </a>
             ))}
+          </nav>
+          <div className="sidebar-foot">
+            <button type="button" className="btn btn-ghost sidebar-logout" onClick={logout}>
+              退出
+            </button>
           </div>
-          <button type="button" className="btn btn-ghost nav-logout" onClick={logout}>
-            退出
-          </button>
-        </div>
-      </nav>
-      <main className={isScan ? 'scan-main' : 'main'}>
-        <Component id={params.get('id') || undefined} />
-      </main>
-    </div>
+        </aside>
+        <main id="main-content" className="main" tabIndex={-1}>
+          <div className="main-inner">
+            <Component id={params.get('id') || undefined} />
+          </div>
+        </main>
+      </div>
+    </>
   );
 }

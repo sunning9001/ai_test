@@ -4,12 +4,44 @@
 
 ## 当前状态
 
-- 分支：`main`，最新提交 `b195cbf`（`fix(ui): refresh checkin on show and guard scan, review and error states`）。
-- UI 实现分支 `ui-implementation` 已完成整分支审查、修复、合并并删除。
+- 当前分支：`2026-12-19-admin-workbench-redesign`（基于 `main` `94d2cff`）；管理后台数据工作台重设计已完成并验证，详见下方同名小节；Task 5 清理与文档提交记录在分支最新提交。
+- `main` 已有基线：`94d2cff`（设计稿）及更早的 `b195cbf`（`fix(ui): refresh checkin on show and guard scan, review and error states`）；`ui-implementation` 分支已完成整分支审查、修复、合并并删除。
 - 全量验证：22 个 Jest 测试套件 / 114 个测试通过；`npm run typecheck:mp` 通过；后台 `npx tsc --noEmit` 与 `npm run build` 通过。
 - 微信开发者工具最终编译当前小程序代码：`PreCompileProject ready done`，无 TS/编译错误。
 - 注意：当前工作区有微信开发者工具自动写入的 `miniprogram/project.config.json` 改动和未跟踪的 `miniprogram/project.private.config.json`（本机工具配置），尚未提交；是否保留/提交需按需确认。
 - 本地服务：后端 `http://localhost:3000`、管理后台 `http://localhost:5174` 可由下方命令启动；后台运行进程可能随会话结束被清理。
+
+## 2026-12-19 管理后台数据工作台重设计
+
+- 规格：`docs/superpowers/specs/2026-12-19-admin-workbench-redesign.md`；实施计划：`docs/superpowers/plans/2026-12-19-admin-workbench-redesign.md`。
+- 分支与提交：`2026-12-19-admin-workbench-redesign`（基于 `main` `94d2cff`）；Task 1–4 提交 `c800bf6`、`e9d6647`、`422eb5e`、`f3796b5`，Task 5 清理与文档随分支最新提交。
+- 完成内容：
+  - 工作台壳层：≥1200px 左侧 216px 导航 + 最大 1240px 内容区；768–1199px 由 CSS 折叠为粘性两行顶部栏（品牌+退出 / 横向可滚导航）；≤767px 移动排布；登录页与验票页独立于壳层。
+  - 统一数据组件：按钮、页面头、`.toolbar`、表格（`scope="col"`、容器内横滚、紧凑单元格）、标签、Banner、空态、骨架；表单两栏/≤1023px 单列、表单区块标题、浅色输入占位符 `--ink-2`、输入框/按钮圆角与触控高度、打卡卡片网格、缩略图与 PPT 列表样式。
+  - 现场验票页保留独立深色全屏与原有状态机，新增始终显示的 `.scan-topbar`（现场验票 / 返回管理 / 退出）与深色焦点样式。
+  - 未改动后端 API、`admin/core/`、路由/hash 解析、`Scan.tsx` 扫码/验票/现场码状态机与竞态守卫；未新增依赖、未修改 `admin/package.json`。
+- 关键裁定：
+  - 视觉方向沿用方案 A（`data-dense-dashboard` + 珊瑚橙暖色 token）；
+  - 折叠断点 1200px（≥1200 侧栏，<1200 顶部栏）；
+  - 跳过链接使用 `preventDefault()` + `focus()` 到 `#main-content`，不修改 `location.hash`（hash 路由）；
+  - 浅色输入占位符用 `--ink-2`（`--ink-3` 不承担文字/占位符）；
+  - 触控高度分层：主按钮/输入/导航 ≥40px，表格/列表内联文字操作与 `.thumb-remove` 基线 36px、`@media (pointer: coarse)` 下 44px，验票页主操作 56px；
+  - 不新增只读模式或可见 dirty 标记（Reviews `dirty` 仅用于覆盖加载确认）。
+- 验证结果：
+  - `npx jest --runInBand`：22 suites / 114 tests 通过（exit 0）；
+  - `cd admin && npx tsc --noEmit && npm run build`：通过（Vite build 成功，仅有既有的 Vite CJS Node API deprecation warning）；
+  - 浏览器（内置 Chromium CDP，`localhost:5174` + `localhost:3000`）：在 1440/1200/1024/768/390px 对登录、活动列表、新建/编辑活动、报名名单（空/加载）、打卡查看（空/加载）、活动回顾（空/加载）、现场验票（空 ID/带 ID）逐页断言 `document.documentElement.scrollWidth <= window.innerWidth` 全部通过；768/390px 表单单列；390px 表格仅在 `.table-wrap` 内横滚；
+  - 断点附近：1200px 侧栏（216px、sticky、主区 `28px 32px 48px`）；1198px 折叠为顶部栏（`scroll-padding-top: 108px`，主区 `24px 24px 40px`）；600px/390px 主区内边距 16px、顶部导航 `overflow-x: auto`；
+  - 交互态：表格 `scope="col"`、12px 圆角、760px 最小宽、5 个操作链接、操作高度 36px；表单两区块 ARIA 关联与编辑回显、校验错误 Banner（「共读起止日期与天数不一致,请检查」）；报名/打卡空态与工具栏、回顾加载保存禁用逻辑与照片缩略图/PPT 空态（「还没有资料」）；验票无 `BarcodeDetector` 降级提示、无活动 ID 时生成现场码禁用、带 ID 生成现场码成功显示二维码与有效至时间、手动无效报名码显示「报名码无效」且不暴露 token、返回管理跳转 `#/events`；退出清 token 回 `#/login`；
+  - 跳过链接：`preventDefault` 生效、焦点到 `main#main-content`、hash 保持 `#/events`；1024px 下 `scrollIntoView` 将目标置于顶部栏下方（目标 top 108px > 顶部栏 bottom 101px）；各页可聚焦控件 `:focus-visible` 可见（浅色页 `--primary-strong`，验票深色页 `--primary` `rgb(255, 107, 74)`）；
+  - 键盘自动化限制：内置浏览器 `BrowserPressKey` 未能向页面投递 Tab 键（`activeElement` 未变化），完整逐键 Tab 走查未自动化；已通过遍历所有可聚焦控件、检查 `:focus-visible`/outline 计算值、跳过链接点击与 `scrollIntoView` 断言覆盖焦点可见性与遮挡检查。
+- 注意/偏差：
+  - 计划 Task 3 断言 `#event-title` 的 `::placeholder` 颜色，但该输入框没有 `placeholder` 属性；改在有占位符的 `#event-description` 验证为 `rgb(111, 98, 88)`（`--ink-2`）；
+  - 本地示例数据仅有 1 个活动、无打卡/PPT 数据：活动列表仅观察到「共读中」标签，三态由现有 `admin/core/event-status` 测试覆盖；打卡页验证为空态、回顾页有照片缩略图且无 `.ppt-list`（显示「还没有资料」）；
+  - 同路由 query `id` 变化不同步 `eventId` 的基线行为保留（已在本文件「关键决定 / 裁定」记录）。
+- 遗留：
+  - 真机摄像头权限/扫码识别、`wx.chooseMedia`、`wx.scanCode`、PPT 下载/打开等设备能力未实测；
+  - 无 React 组件级自动化 DOM 测试，UI 验证依赖核心纯函数测试 + 构建 + 浏览器断言。
 
 ## 项目结构速览
 
@@ -91,7 +123,6 @@ cd admin && npm run dev -- --port 5174   # http://localhost:5174
 
 - 小程序部分触控目标偏小：打卡页添加图片按钮 72rpx、删除 × 44rpx。
 - 小程序打卡页 `wx:key="index"` 对对象数组键不稳定；窗口外格子仍有 `role="button"` 且无 `aria-disabled`。
-- 后台 `.text-btn` / `.thumb-remove` 高 28px、`.scan-exit-btn` 高 36px，低于建议触控高度。
 - 验票页辅助说明/标签字号 13–14px，与规格 §9.13「文字 16px 起」存在差异（计划 Task 2 写的是 13px，需决定以哪边为准）。
 - 回顾页批量上传中途失败会丢弃本批已成功上传的 URL（服务端可能留下未引用文件）。
 - 组件级竞态测试覆盖有限，目前主要靠纯函数守卫与生命周期测试。

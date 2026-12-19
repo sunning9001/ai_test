@@ -1,6 +1,6 @@
 # 管理后台（admin）数据工作台重设计规格
 
-状态：待批准（Builder check 已完成，实现裁定见 §14）
+状态：已批准（2026-12-19；Builder check 已完成，实现裁定见 §14）
 日期：2026-12-19
 范围：管理后台 7 个视图（`#/login`、`#/events`、`#/event-form`、`#/registrations`、`#/checkins`、`#/reviews`、`#/scan`）的界面、布局与视觉规范
 关系：本规格只重设计管理后台；替代 `docs/superpowers/specs/2026-12-18-ui-design.md` 中管理后台（含验票页）的视觉、布局与组件规范部分。小程序、业务流程、接口契约、路由与既有状态逻辑不变。

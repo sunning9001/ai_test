@@ -368,6 +368,19 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 24px;
+  align-items: start;
+}
+
+.form-section {
+  min-width: 0;
+}
+
+.form-section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .field {
@@ -395,21 +408,21 @@ button {
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
 }
 
 .textarea {
-  min-height: 160px;
+  min-height: 140px;
   line-height: 1.6;
   resize: vertical;
 }
 
 .input::placeholder,
 .textarea::placeholder {
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .input:focus,
@@ -426,6 +439,7 @@ button {
 
 .file-input {
   padding: 6px 10px;
+  border-radius: 8px;
 }
 
 .file-input::file-selector-button {
@@ -725,7 +739,7 @@ tbody tr:hover {
 /* Checkins & thumbnails */
 .checkin-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -734,7 +748,7 @@ tbody tr:hover {
 }
 
 .checkin-content {
-  margin: 12px 0;
+  margin: 10px 0;
   color: var(--ink);
   font-size: 14px;
   line-height: 1.6;
@@ -744,8 +758,8 @@ tbody tr:hover {
 
 .thumb-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
   margin-top: 12px;
 }
 
@@ -753,7 +767,7 @@ tbody tr:hover {
 .thumb-item {
   display: block;
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface-soft);
   overflow: hidden;
@@ -786,8 +800,8 @@ tbody tr:hover {
   top: 6px;
   right: 6px;
   z-index: 1;
-  min-height: 28px;
-  padding: 0 8px;
+  min-height: 36px;
+  padding: 0 10px;
   border: none;
   border-radius: 8px;
   background: rgba(36, 31, 28, 0.84);
@@ -798,6 +812,13 @@ tbody tr:hover {
 
 .thumb-remove:hover {
   background: var(--danger);
+}
+
+@media (pointer: coarse) {
+  .thumb-remove {
+    min-height: 44px;
+    padding: 0 12px;
+  }
 }
 
 .img-failed {
@@ -823,7 +844,7 @@ tbody tr:hover {
   padding: 0;
   list-style: none;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -849,8 +870,8 @@ tbody tr:hover {
 }
 
 .section {
-  padding-top: 20px;
-  margin-top: 20px;
+  padding-top: 18px;
+  margin-top: 18px;
   border-top: 1px solid var(--line);
 }
 
@@ -1247,6 +1268,10 @@ tbody tr:hover {
 @media (max-width: 1023px) {
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .form-section + .form-section {
+    margin-top: 8px;
   }
 }
 

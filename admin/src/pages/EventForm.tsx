@@ -140,7 +140,8 @@ export default function EventForm({ id }: { id?: string }) {
           {msg && <div className="banner banner-error" role="alert">{msg}</div>}
           <form onSubmit={submit}>
             <div className="form-grid">
-              <div>
+              <section className="form-section" aria-labelledby="event-basic-heading">
+                <h3 id="event-basic-heading" className="form-section-title">基础信息</h3>
                 <div className="field">
                   <label className="field-label" htmlFor="event-title">
                     标题<span className="required" aria-hidden="true">*</span>
@@ -174,8 +175,9 @@ export default function EventForm({ id }: { id?: string }) {
                     onChange={(e) => set('description', e.target.value)}
                   />
                 </div>
-              </div>
-              <div>
+              </section>
+              <section className="form-section" aria-labelledby="event-rules-heading">
+                <h3 id="event-rules-heading" className="form-section-title">共读与打卡规则</h3>
                 <div className="field">
                   <label className="field-label" htmlFor="event-checkin-start">
                     共读开始<span className="required" aria-hidden="true">*</span>
@@ -266,7 +268,7 @@ export default function EventForm({ id }: { id?: string }) {
                     <small>提交打卡时至少上传一张图片</small>
                   </span>
                 </label>
-              </div>
+              </section>
             </div>
             <div className="form-actions">
               <button type="submit" className="btn btn-primary" disabled={saving}>
